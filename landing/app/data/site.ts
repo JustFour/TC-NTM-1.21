@@ -46,17 +46,3 @@ export const icons = [
   {file: 'train_v60.png', name: 'V60'},
 ]
 
-export const gallery = [
-  {
-    file: 'cab-hud',
-    width: 1600,
-    height: 670,
-    alt: 'Traincraft in Minecraft 26.2: an orange diesel locomotive and a red shunter meeting at a passing loop, with the cab HUD showing speed, heat and fuel',
-  },
-  {
-    file: 'overview',
-    width: 1600,
-    height: 670,
-    alt: 'Traincraft track, signals and a station in a village in Minecraft 26.2, with a diesel locomotive and a tank train on the main line',
-  },
-]

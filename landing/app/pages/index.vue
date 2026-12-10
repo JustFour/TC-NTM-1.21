@@ -4,7 +4,6 @@ import {site} from '~/data/site'
 const title = 'Traincraft 26.2 — Traincraft for Minecraft 26.2 on NeoForge'
 const description =
   'Traincraft for Minecraft 26.2: a NeoForge port of the 1.7.10 Community Edition, with steam, diesel and electric locomotives, rolling stock, prefabricated track, signals and a fuel chain.'
-const image = `${site.url}/og.jpg`
 
 useSeoMeta({
   title,
@@ -14,16 +13,10 @@ useSeoMeta({
   ogTitle: 'Traincraft on Minecraft 26.2 — NeoForge port',
   ogDescription: description,
   ogUrl: `${site.url}/`,
-  ogImage: image,
-  ogImageWidth: 1200,
-  ogImageHeight: 630,
-  ogImageType: 'image/jpeg',
-  ogImageAlt: 'Traincraft locomotives on ballast track in Minecraft 26.2',
   ogLocale: 'en_US',
   twitterCard: 'summary_large_image',
   twitterTitle: 'Traincraft on Minecraft 26.2 — NeoForge port',
   twitterDescription: description,
-  twitterImage: image,
 })
 
 useHead({
@@ -38,7 +31,6 @@ useHead({
         alternateName: 'Traincraft 26.2',
         description,
         url: `${site.url}/`,
-        image,
         applicationCategory: 'GameApplication',
         gamePlatform: `Minecraft ${site.minecraftVersion}`,
         operatingSystem: 'Windows, macOS, Linux',
@@ -61,7 +53,6 @@ useHead({
     <HeroSection/>
     <div class="ballast-strip"></div>
     <IconRail/>
-    <ScreenshotGallery/>
     <CreditsSection/>
     <DownloadSection/>
     <SiteFooter/>

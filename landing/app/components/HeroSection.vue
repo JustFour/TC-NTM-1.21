@@ -4,16 +4,6 @@ import {site} from '~/data/site'
 
 <template>
   <section class="relative isolate overflow-hidden">
-    <img
-      src="/screenshots/hero.webp"
-      srcset="/screenshots/hero@1200.webp 1200w, /screenshots/hero.webp 2400w"
-      sizes="100vw"
-      width="2400"
-      height="1005"
-      alt="Traincraft on Minecraft 26.2: a diesel locomotive and a red shunter on ballast track next to a village"
-      class="absolute inset-0 size-full object-cover"
-      fetchpriority="high"
-    />
     <div class="absolute inset-0 scrim"></div>
 
     <div class="relative mx-auto flex max-w-5xl flex-col gap-8 px-4 py-28 sm:py-36 lg:py-44">
