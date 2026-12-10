@@ -29,6 +29,15 @@ Run from this directory:
 and removal of every catalog plan, adjacent assemblies, blocked placement, switching
 and locomotive operation. Unit tests do not replace visual checks in the client.
 
+## Скриншоты / Screenshots
+
+|  |  |
+|---|---|
+| [![](docs/images/fluid-loading.png)](docs/images/fluid-loading.png) | [![](docs/images/tank-car-gui.png)](docs/images/tank-car-gui.png) |
+| **Интеграция жидкостей из NTM**<br>*NTM fluid integration* — ЧМЭ3 с цистерной у нефтяной вышки, заливка через наливную станцию | **Новый интерфейс цистерны**<br>*The new tank car GUI* — сырая нефть, 64 000 / 120 000 mB, масса 30 т |
+| [![](docs/images/electrification.png)](docs/images/electrification.png) | [![](docs/images/nuke-flatcar.png)](docs/images/nuke-flatcar.png) |
+| **Электрификация из NTM**<br>*NTM electrification* — ВЛ10 под контактной сетью у подстанции | **Вагонетка с бомбой**<br>*The bomb flatcar* — спецплатформа с Гэджетом и таймером |
+
 ## Credits
 
 - Port to Minecraft 26.2 and NeoForge: Mateusz Woźniak
