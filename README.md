@@ -6,9 +6,7 @@ Port of Traincraft Community Edition from Minecraft 1.7.10 to 26.2, backported t
 
 Landing page and download: [traincraft.mateuszwozniak.com](https://traincraft.mateuszwozniak.com)
 
-![A diesel locomotive and a shunter at a passing loop, with the cab HUD showing speed, heat and fuel](landing/public/screenshots/cab-hud.webp)
 
-![Track, signals and a station in a village, with a diesel locomotive and a tank train on the main line](landing/public/screenshots/overview.webp)
 
 ## Source Sets
 
