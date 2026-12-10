@@ -8,13 +8,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import traincraft.bootstrap.MenuRegistry;
 import traincraft.vehicle.entity.LocomotiveEntity;
 import traincraft.vehicle.entity.SteamLocomotiveEntity;
 
 public class LocomotiveMenu extends AbstractContainerMenu {
+
+    // The screen's layout, which the slots have to sit in: see LocomotiveScreen.
+    public static final int WIDTH = 280;
+    public static final int HEIGHT = 238;
+    public static final int FUEL_X = 150, FUEL_Y = 87;
+    public static final int WATER_X = 172, WATER_Y = 87;
+    public static final int INVENTORY_X = 8, INVENTORY_Y = 158, HOTBAR_Y = 216;
+    public static final int CARGO_X = 186, CARGO_Y = 158;
 
     private final LocomotiveEntity loco;
 
@@ -23,13 +30,13 @@ public class LocomotiveMenu extends AbstractContainerMenu {
         this.loco = loco;
 
         int slot = 0;
-        addSlot(new FuelSlot(loco, slot++, 8, 53));
+        addSlot(new FuelSlot(loco, slot++, FUEL_X, FUEL_Y));
         if (loco instanceof SteamLocomotiveEntity) {
-            addSlot(new WaterSlot(loco, slot++, 32, 53));
+            addSlot(new WaterSlot(loco, slot++, WATER_X, WATER_Y));
         }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < (loco instanceof traincraft.vehicle.entity.ElectricLocomotiveEntity ? 5 : 3); column++) {
-                addSlot(new Slot(loco, slot++, 80 + column * 18, 18 + row * 18));
+                addSlot(new Slot(loco, slot++, CARGO_X + column * 18, CARGO_Y + row * 18));
             }
         }
 
@@ -39,12 +46,12 @@ public class LocomotiveMenu extends AbstractContainerMenu {
                         new Slot(
                                 playerInventory,
                                 column + row * 9 + 9,
-                                8 + column * 18,
-                                84 + row * 18));
+                                INVENTORY_X + column * 18,
+                                INVENTORY_Y + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(playerInventory, column, 8 + column * 18, 142));
+            addSlot(new Slot(playerInventory, column, INVENTORY_X + column * 18, HOTBAR_Y));
         }
     }
 
@@ -105,24 +112,13 @@ public class LocomotiveMenu extends AbstractContainerMenu {
      * The slot is asked this question on both sides, so both are given the table.
      */
     static boolean isFuel(Level level, ItemStack stack) {
-        return !stack.isEmpty() && stack.getBurnTime(null, level.fuelValues()) > 0;
+        return !stack.isEmpty() && stack.getBurnTime(null) > 0;
     }
 
-    /** Anything that can hand over water: a bucket, or another mod's container. */
+    /** Anything that can hand over water: a bucket or any NTM container of water. */
     static boolean isWaterContainer(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        var handler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
-        if (handler == null) {
-            return false;
-        }
-        for (int i = 0; i < handler.size(); i++) {
-            if (handler.getResource(i).getFluid() == Fluids.WATER) {
-                return true;
-            }
-        }
-        return false;
+        return !stack.isEmpty()
+                && com.hbm.tileentity.machine.MachineFluidContainerIO.heldFluid(stack) == com.hbm.inventory.fluid.Fluids.WATER;
     }
 
     private static boolean acceptsFuel(LocomotiveEntity loco, ItemStack stack) {
@@ -131,6 +127,9 @@ public class LocomotiveMenu extends AbstractContainerMenu {
         }
         if (loco instanceof traincraft.vehicle.entity.DieselLocomotiveEntity) {
             return traincraft.vehicle.entity.DieselLocomotiveEntity.acceptsFuel(stack);
+        }
+        if (loco instanceof SteamLocomotiveEntity) {
+            return traincraft.ntm.CarFluids.isSteamFuel(stack);
         }
         return isFuel(loco.level(), stack);
     }

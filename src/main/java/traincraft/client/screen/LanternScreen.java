@@ -5,7 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.network.StructureActionPayload;
 
@@ -34,7 +34,7 @@ public class LanternScreen extends Screen {
         String text = colourField.getValue().trim().replaceFirst("^#", "");
         if (text.length() == 6) {
             try {
-                ClientPacketDistributor.sendToServer(new StructureActionPayload(pos, Integer.parseInt(text, 16)));
+                PacketDistributor.sendToServer(new StructureActionPayload(pos, Integer.parseInt(text, 16)));
             } catch (NumberFormatException ignored) {
                 return;
             }

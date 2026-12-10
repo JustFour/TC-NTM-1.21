@@ -2,45 +2,11 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 0,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 1,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 2,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 3,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 4,
-      "ingredient": "tc:electronic_circuit"
-    },
-    {
-      "slot": 5,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 6,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 7,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 8,
-      "ingredient": "#c:ingots/iron"
-    }
+    { "slot": 1, "ingredient": { "item": "hbm:motor" } },
+    { "slot": 7, "ingredient": { "item": "hbm:motor" } },
+    { "slot": 3, "ingredient": { "tag": "c:plates/iron" } },
+    { "slot": 5, "ingredient": { "tag": "c:plates/iron" } },
+    { "slot": 4, "ingredient": { "item": "hbm:circuit_analog" } }
   ],
-  "result": {
-    "id": "tc:electric_motor",
-    "count": 1
-  }
+  "result": { "id": "tc:electric_motor", "count": 1 }
 }

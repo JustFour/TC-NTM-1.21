@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.network.CouplingActionPayload;
 import traincraft.vehicle.coupling.VehicleEnd;
@@ -37,6 +37,15 @@ public final class CouplingButtons {
 
     private CouplingButtons() {}
 
+    /** Makes one button; the screens differ in how theirs look. */
+    public interface Factory {
+        AbstractWidget make(int x, int y, int width, int height, Component label, Runnable onPress);
+    }
+
+    private static final Factory VANILLA =
+            (x, y, width, height, label, onPress) ->
+                    Button.builder(label, button -> onPress.run()).bounds(x, y, width, height).build();
+
     /** Builds the controls with their bottom row at {@code y}, growing upwards. */
     public static void add(
             RollingStockEntity stock,
@@ -46,15 +55,33 @@ public final class CouplingButtons {
             int y,
             int width,
             Consumer<AbstractWidget> sink) {
+        add(stock, font, level, x, y, width, false, VANILLA, sink);
+    }
+
+    /**
+     * As {@link #add(RollingStockEntity, Font, ClientLevel, int, int, int, Consumer)}, with buttons from
+     * {@code factory}; {@code across} lays them side by side, rightwards, rather than stacking them up.
+     */
+    public static void add(
+            RollingStockEntity stock,
+            Font font,
+            ClientLevel level,
+            int x,
+            int y,
+            int width,
+            boolean across,
+            Factory factory,
+            Consumer<AbstractWidget> sink) {
         int row = 0;
         if (stock.coupledId(VehicleEnd.FRONT) == -1 || stock.coupledId(VehicleEnd.BACK) == -1) {
             sink.accept(
-                    Button.builder(
-                                    Component.literal(
-                                            stock.isArmed() ? "Coupling on" : "Coupling off"),
-                                    button -> send(stock, CouplingActionPayload.ACTION_ARM))
-                            .bounds(x, y, width, HEIGHT)
-                            .build());
+                    factory.make(
+                            x,
+                            y,
+                            width,
+                            HEIGHT,
+                            Component.translatable(stock.isArmed() ? "gui.tc.coupling.armed" : "gui.tc.coupling.disarmed"),
+                            () -> send(stock, CouplingActionPayload.ACTION_ARM)));
             row++;
         }
         for (VehicleEnd end : VehicleEnd.values()) {
@@ -66,11 +93,13 @@ public final class CouplingButtons {
                             ? CouplingActionPayload.ACTION_RELEASE_FRONT
                             : CouplingActionPayload.ACTION_RELEASE_BACK;
             sink.accept(
-                    Button.builder(
-                                    releaseLabel(stock, end, level, font, width),
-                                    button -> send(stock, action))
-                            .bounds(x, y - row * ROW, width, HEIGHT)
-                            .build());
+                    factory.make(
+                            across ? x + row * (width + 2) : x,
+                            across ? y : y - row * ROW,
+                            width,
+                            HEIGHT,
+                            releaseLabel(stock, end, level, font, width),
+                            () -> send(stock, action)));
             row++;
         }
     }
@@ -95,15 +124,15 @@ public final class CouplingButtons {
         String name = neighbourName(stock, end, level);
         VehicleEnd other = end == VehicleEnd.FRONT ? VehicleEnd.BACK : VehicleEnd.FRONT;
         if (!name.isEmpty() && !name.equals(neighbourName(stock, other, level))) {
-            String label = "Uncouple " + name;
+            Component label = Component.translatable("gui.tc.coupling.release", name);
             if (font.width(label) <= width - PADDING) {
-                return Component.literal(label);
+                return label;
             }
         }
         if (name.isEmpty()) {
-            return Component.literal("Uncouple");
+            return Component.translatable("gui.tc.coupling.release_any");
         }
-        return Component.literal("Uncouple (" + bearing(stock, end) + ")");
+        return Component.translatable("gui.tc.coupling.release_bearing", bearing(stock, end));
     }
 
     private static String neighbourName(
@@ -128,6 +157,6 @@ public final class CouplingButtons {
     }
 
     private static void send(RollingStockEntity stock, int action) {
-        ClientPacketDistributor.sendToServer(new CouplingActionPayload(stock.getId(), action));
+        PacketDistributor.sendToServer(new CouplingActionPayload(stock.getId(), action));
     }
 }

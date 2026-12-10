@@ -1,0 +1,25 @@
+{
+    "type":  "hbm:assembly_machine",
+    "name":  "tc.track_two_ways_crossing_1",
+    "input_items":  [
+                        {
+                            "ingredient":  "tc:track_small_straight",
+                            "count":  5
+                        }
+                    ],
+    "input_fluids":  [
+                         {
+                             "type":  "hbm:heatingoil",
+                             "amount":  250
+                         }
+                     ],
+    "output_items":  [
+                         {
+                             "id":  "tc:track_two_ways_crossing",
+                             "count":  1
+                         }
+                     ],
+    "duration":  100,
+    "power":  100,
+    "order":  120288
+}

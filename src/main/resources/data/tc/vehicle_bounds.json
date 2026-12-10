@@ -231,11 +231,11 @@
   "width": 1.125
  },
  "freight_closed_red_brown": {
-  "back": -1.375,
-  "front": 1.438,
+  "back": -1.713,
+  "front": 1.713,
   "bottom": -0.74,
-  "top": 1.259,
-  "width": 1.131
+  "top": 1.298,
+  "width": 1.513
  },
  "freight_denver_rio_grange_2": {
   "back": -3.263,
@@ -273,11 +273,18 @@
   "width": 1.375
  },
  "freight_flat_cart_wood_logs": {
-  "back": -1.375,
-  "front": 1.438,
+  "back": -1.7,
+  "front": 1.7,
   "bottom": -0.74,
-  "top": 0.448,
-  "width": 1.0
+  "top": 0.86,
+  "width": 1.338
+ },
+ "freight_nuke_flat": {
+  "back": -1.294,
+  "front": 1.294,
+  "bottom": -0.74,
+  "top": 1.158,
+  "width": 1.375
  },
  "freight_flat_cart_wood_us": {
   "back": -1.875,
@@ -420,11 +427,11 @@
   "width": 0.927
  },
  "freight_open_red_brown": {
-  "back": -1.375,
-  "front": 1.438,
+  "back": -1.65,
+  "front": 1.65,
   "bottom": -0.74,
-  "top": 0.635,
-  "width": 1.125
+  "top": 0.785,
+  "width": 1.438
  },
  "freight_open_wagon": {
   "back": -1.812,
@@ -3255,11 +3262,11 @@
   "width": 1.25
  },
  "tank_tank_wagon_grey": {
-  "back": -1.5,
-  "front": 1.438,
-  "bottom": -0.682,
-  "top": 0.942,
-  "width": 1.25
+  "back": -1.744,
+  "front": 1.744,
+  "bottom": -0.74,
+  "top": 1.497,
+  "width": 1.4
  },
  "tank_tank_wagon_us": {
   "back": -1.875,

@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -13,7 +13,7 @@ import traincraft.vehicle.entity.RollingStockEntity;
 
 public record EngineNumberPayload(int entityId, String number) implements CustomPacketPayload {
     public static final Type<EngineNumberPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "engine_number"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "engine_number"));
     public static final StreamCodec<RegistryFriendlyByteBuf, EngineNumberPayload> CODEC =
             StreamCodec.composite(ByteBufCodecs.VAR_INT, EngineNumberPayload::entityId,
                     ByteBufCodecs.STRING_UTF8, EngineNumberPayload::number, EngineNumberPayload::new);

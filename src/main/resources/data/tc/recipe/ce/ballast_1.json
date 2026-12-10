@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:gravel",
-    "minecraft:gravel",
-    "minecraft:clay_ball"
+    { "item": "minecraft:gravel" },
+    { "item": "minecraft:gravel" },
+    { "item": "minecraft:clay_ball" }
   ],
   "result": {
     "id": "tc:ballast",

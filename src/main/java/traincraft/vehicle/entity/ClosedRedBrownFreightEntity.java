@@ -32,6 +32,11 @@ public class ClosedRedBrownFreightEntity extends FreightEntity {
 
     @Override
     public float optimalDistance(RollingStockEntity other) {
-        return 1.32F;
+        return 1.74F;
+    }
+
+    @Override
+    protected double wheelRadius() {
+        return 3.3 / 16; // the remade ЦНИИ-Х3 bogie's wheels
     }
 }

@@ -1,23 +1,18 @@
 package traincraft.client.screen;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-
-import traincraft.Traincraft;
+import net.minecraft.world.inventory.Slot;
 import traincraft.vehicle.entity.TenderEntity;
 import traincraft.vehicle.inventory.TenderMenu;
 
+/** The tender: water to the left with its gauge to the right, and the fuel it carries between. */
 public class TenderScreen extends FreightScreen<TenderMenu> {
 
-    private static final Identifier BACKGROUND =
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tender.png");
-
-    private static final int SHEET = 256;
-
-    private static final int NAME_COLOUR = 0xFF000000 | 13871360;
+    private static final int GAUGE_X = 144, GAUGE_Y = 18, GAUGE_W = 16, GAUGE_H = 52;
 
     private final TenderEntity tender;
 
@@ -31,62 +26,54 @@ public class TenderScreen extends FreightScreen<TenderMenu> {
         return "tender";
     }
 
-    @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        String name = tender.getDisplayName().getString();
-        for (int x = 34; x <= 36; x++) {
-            for (int y = 1; y <= 3; y++) {
-                graphics.text(font, name, x, y, 0xFF000000, false);
-            }
-        }
-        graphics.text(font, name, 35, 2, NAME_COLOUR, false);
-        if (intersectsWith(mouseX, mouseY)) {
-            drawLockTooltip(graphics);
-        }
+    private double water() {
+        int capacity = tender.getTankCapacity();
+        return capacity <= 0 ? 0.0 : Math.min(1.0, (double) tender.getWater() / capacity);
     }
 
     @Override
-    protected void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                BACKGROUND,
-                leftPos,
-                topPos,
-                0,
-                0,
-                imageWidth,
-                imageHeight,
-                SHEET,
-                SHEET);
-        int capacity = tender.getTankCapacity();
-        int level = capacity == 0 ? 0 : Math.min(50, tender.getWater() * 50 / capacity);
+    protected void renderContent(GuiGraphics g, int l, int t, int mouseX, int mouseY) {
+        int x = l + GAUGE_X, y = t + GAUGE_Y;
+        g.fill(x - 1, y - 1, x + GAUGE_W + 1, y + GAUGE_H + 1, Dash.WELL);
+        Dash.outline(g, x - 1, y - 1, GAUGE_W + 2, GAUGE_H + 2, Dash.EDGE);
+        int level = (int) Math.round(water() * GAUGE_H);
         if (level > 0) {
-            graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
-                    BACKGROUND,
-                    leftPos + 143,
-                    topPos + 69 - level,
-                    190,
-                    69 - level,
-                    18,
-                    level,
-                    SHEET,
-                    SHEET);
+            g.fill(x, y + GAUGE_H - level, x + GAUGE_W, y + GAUGE_H, Dash.BLUE);
+            g.fill(x, y + GAUGE_H - level, x + GAUGE_W, y + GAUGE_H - level + 1, Dash.lighter(Dash.BLUE));
         }
+        for (int mark = 1; mark < 4; mark++) {
+            int my = y + GAUGE_H - mark * GAUGE_H / 4;
+            g.fill(x, my, x + 3, my + 1, 0x80FFFFFF);
+        }
+        Slot water = menu.getSlot(0);
+        Dash.text(g, font, Dash.tr("gui.tc.loco.water"), l + water.x - 1, t + water.y - 11, Dash.DIM);
     }
 
     @Override
-    public void extractContents(
-            GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
-        super.extractContents(graphics, mouseX, mouseY, partial);
-        int capacity = tender.getTankCapacity();
-        if (mouseX > leftPos + 143 && mouseX < leftPos + 161
-                && mouseY > topPos + 18 && mouseY < topPos + 68) {
-            graphics.setTooltipForNextFrame(
-                    font,
-                    Component.literal("Water: " + tender.getWater() + "mb / " + capacity + "mb"),
-                    mouseX,
-                    mouseY);
+    protected List<Row> summary() {
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row(Dash.tr("gui.tc.loco.water"), tender.getWater() + "/" + tender.getTankCapacity() + " mB", water(), Dash.BLUE,
+                tender.getWater() <= 0 ? Dash.RED : Dash.TEXT));
+        int used = 0;
+        int total = 0;
+        for (Slot slot : menu.slots) {
+            if (slot.container != tender || slot.getContainerSlot() == TenderEntity.WATER_SLOT) continue;
+            total++;
+            if (slot.hasItem()) used++;
+        }
+        rows.add(new Row(Dash.tr("gui.tc.loco.fuel"), Dash.tr("gui.tc.stock.slots", used, total),
+                total == 0 ? 0.0 : (double) used / total, Dash.ORANGE, used == 0 ? Dash.RED : Dash.TEXT));
+        rows.add(massRow());
+        return rows;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.render(graphics, mouseX, mouseY, partial);
+        if (inside(mouseX, mouseY, GAUGE_X - 1, GAUGE_Y - 1, GAUGE_W + 2, GAUGE_H + 2)) {
+            graphics.renderTooltip(font,
+                    Component.literal(Dash.tr("gui.tc.loco.water") + ": " + tender.getWater() + " / " + tender.getTankCapacity() + " mB"),
+                    mouseX, mouseY);
         }
     }
 }

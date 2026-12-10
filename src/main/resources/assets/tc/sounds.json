@@ -78,6 +78,7 @@
   "nathan_p3_3": {"category": "master", "sounds": [{"name": "tc:nathan_p3_3","stream": true}]},
   "nathan_p5": {"category": "master", "sounds": [{"name": "tc:nathan_p5","stream": true}]},
   "nathan_p6": {"category": "master", "sounds": [{"name": "tc:nathan_p6","stream": true}]},
+  "nathan_p14r2": {"category": "master", "sounds": [{"name": "tc:nathan_p14r2","stream": true}]},
   "wabco3bell": {"category": "master", "sounds": [{"name": "tc:wabco3bell","stream": true}]},
   "thanos_horn": {"category": "master", "sounds": [{"name": "tc:thanos_horn","stream": true}]},
   "hhgregg600horn": {"category": "master", "sounds": [{"name": "tc:hhgregg600horn","stream": true}]},

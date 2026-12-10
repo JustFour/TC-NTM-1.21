@@ -5,8 +5,8 @@
     "# #"
   ],
   "key": {
-    "$": "#c:dyes/blue",
-    "#": "minecraft:string"
+    "$": { "tag": "c:dyes/blue" },
+    "#": { "item": "minecraft:string" }
   },
   "result": {
     "id": "tc:driver_hat",

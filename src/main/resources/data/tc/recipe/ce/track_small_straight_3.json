@@ -4,31 +4,31 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:iron_ingot"
+      "ingredient": { "item": "minecraft:iron_ingot" }
     },
     {
       "slot": 2,
-      "ingredient": "minecraft:iron_ingot"
+      "ingredient": { "item": "minecraft:iron_ingot" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:bolt"
+      "ingredient": { "item": "tc:bolt" }
     },
     {
       "slot": 4,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:bolt"
+      "ingredient": { "item": "tc:bolt" }
     },
     {
       "slot": 6,
-      "ingredient": "minecraft:iron_ingot"
+      "ingredient": { "item": "minecraft:iron_ingot" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:iron_ingot"
+      "ingredient": { "item": "minecraft:iron_ingot" }
     }
   ],
   "result": {

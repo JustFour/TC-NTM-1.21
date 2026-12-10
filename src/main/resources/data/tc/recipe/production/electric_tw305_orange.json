@@ -4,46 +4,46 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 4
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:wooden_frame",
+      "ingredient": { "item": "tc:wooden_frame" },
       "count": 1
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 1
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:orange_dye"
+      "ingredient": { "item": "minecraft:orange_dye" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:wooden_cab",
+      "ingredient": { "item": "tc:wooden_cab" },
       "count": 1
     },
     {
       "slot": 6,
-      "ingredient": "tc:transformer",
+      "ingredient": { "item": "tc:transformer" },
       "count": 1
     },
     {
       "slot": 7,
-      "ingredient": "tc:electric_motor",
+      "ingredient": { "item": "tc:electric_motor" },
       "count": 2
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:redstone",
+      "ingredient": { "tag": "c:wires/red_copper" },
       "count": 4
     }
   ],

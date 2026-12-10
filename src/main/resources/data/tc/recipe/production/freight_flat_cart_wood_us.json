@@ -4,22 +4,22 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 6
     },
     {
       "slot": 1,
-      "ingredient": "tc:bogie",
+      "ingredient": { "item": "tc:bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 2
     }
   ],

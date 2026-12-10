@@ -2,14 +2,12 @@ package traincraft.network;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import traincraft.Traincraft;
 import traincraft.adminbook.AdminBookPayload;
 import traincraft.adminbook.AdminBookRequestPayload;
-import traincraft.production.ProductionRegistry;
 
 /**
  * Payload registration.
@@ -46,11 +44,13 @@ public final class NetworkRegistration {
         registrar.playToClient(AdminBookPayload.TYPE, AdminBookPayload.CODEC, AdminBookPayload::handle);
         registrar.playToServer(AdminBookRequestPayload.TYPE, AdminBookRequestPayload.CODEC, AdminBookRequestPayload::handle);
         registrar.playBidirectional(StructureActionPayload.TYPE, StructureActionPayload.CODEC,
-                StructureActionPayload::handleServer, StructureActionPayload::handleClient);
+                (payload, context) -> {
+                    if (context.flow() == net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
+                        StructureActionPayload.handleServer(payload, context);
+                    } else {
+                        StructureActionPayload.handleClient(payload, context);
+                    }
+                });
     }
 
-    @SubscribeEvent
-    static void sendRecipes(OnDatapackSyncEvent event) {
-        event.sendRecipes(ProductionRegistry.RECIPE_TYPE.get());
-    }
 }

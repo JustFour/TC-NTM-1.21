@@ -16,6 +16,11 @@ public class RheingoldDining1WorkCartEntity extends WorkCartEntity {
     }
 
     @Override
+    protected double seatHeight() {
+        return 0.1;
+    }
+
+    @Override
     public VehicleDefinition spec() {
         return VehicleDefinitions.WORK_RHEINGOLD_DINING1;
     }

@@ -1,6 +1,6 @@
 {
   "wants": {
-    "id": "tc:coal_dust",
+    "id": "hbm:powder_coal",
     "count": 15
   },
   "gives": {

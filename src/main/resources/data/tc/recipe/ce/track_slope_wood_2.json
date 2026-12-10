@@ -4,35 +4,35 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     },
     {
       "slot": 2,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     },
     {
       "slot": 4,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 5,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 6,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 7,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 8,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     }
   ],
   "result": {

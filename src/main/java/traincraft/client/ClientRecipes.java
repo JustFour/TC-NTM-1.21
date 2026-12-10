@@ -8,12 +8,13 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 
 import traincraft.Traincraft;
 import traincraft.production.MachineKind;
 import traincraft.production.MachineRecipe;
 import traincraft.production.ProductionRegistry;
+import traincraft.vehicle.item.PlayableStock;
 
 @EventBusSubscriber(modid = Traincraft.MODID, value = Dist.CLIENT)
 public final class ClientRecipes {
@@ -32,8 +33,10 @@ public final class ClientRecipes {
     }
 
     @SubscribeEvent
-    static void received(RecipesReceivedEvent event) {
-        machine = List.copyOf(event.getRecipeMap().byType(ProductionRegistry.RECIPE_TYPE.get()));
+    static void received(RecipesUpdatedEvent event) {
+        machine = event.getRecipeManager().getAllRecipesFor(ProductionRegistry.RECIPE_TYPE.get()).stream()
+                .filter(holder -> PlayableStock.playable(holder.value().result()))
+                .toList();
         listeners.forEach(Runnable::run);
     }
 

@@ -4,52 +4,52 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:paper",
+      "ingredient": { "item": "minecraft:paper" },
       "count": 1
     },
     {
       "slot": 1,
-      "ingredient": "tc:bogie",
+      "ingredient": { "item": "tc:bogie" },
       "count": 6
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 4
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 4
     },
     {
       "slot": 4,
-      "ingredient": "tc:steel_chimney",
+      "ingredient": { "item": "tc:steel_chimney" },
       "count": 2
     },
     {
       "slot": 5,
-      "ingredient": "tc:steel_cab",
+      "ingredient": { "item": "tc:steel_cab" },
       "count": 1
     },
     {
       "slot": 6,
-      "ingredient": "tc:electric_motor",
+      "ingredient": { "item": "tc:electric_motor" },
       "count": 4
     },
     {
       "slot": 7,
-      "ingredient": "tc:diesel_engine",
+      "ingredient": { "item": "tc:diesel_engine" },
       "count": 6
     },
     {
       "slot": 8,
-      "ingredient": "tc:generator",
+      "ingredient": { "item": "tc:generator" },
       "count": 6
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:red_dye"
+      "ingredient": { "item": "minecraft:red_dye" }
     }
   ],
   "result": {

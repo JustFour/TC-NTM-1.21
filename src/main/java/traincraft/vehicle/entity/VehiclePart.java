@@ -1,7 +1,6 @@
 package traincraft.vehicle.entity;
 
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -10,8 +9,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.entity.PartEntity;
@@ -41,10 +39,10 @@ public class VehiclePart extends PartEntity<Entity> {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {}
+    protected void readAdditionalSaveData(CompoundTag input) {}
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {}
+    protected void addAdditionalSaveData(CompoundTag output) {}
 
     @Override
     public boolean isPickable() {
@@ -57,23 +55,23 @@ public class VehiclePart extends PartEntity<Entity> {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        return getParent().interact(player, hand, location.add(position()).subtract(getParent().position()));
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        return getParent().interact(player, hand);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return getParent().hurtServer(level, source, damage);
+    public boolean hurt(DamageSource source, float damage) {
+        return getParent().hurt(source, damage);
     }
 
     @Override
-    public boolean hurtClient(DamageSource source) {
-        return getParent().hurtClient(source);
+    public boolean canBeCollidedWith() {
+        return solid && getParent().canBeCollidedWith();
     }
 
     @Override
-    public boolean canBeCollidedWith(Entity other) {
-        return solid && other != getParent() && !getParent().hasPassenger(other) && getParent().canBeCollidedWith(other);
+    public boolean canCollideWith(Entity other) {
+        return solid && other != getParent() && !getParent().hasPassenger(other) && getParent().canCollideWith(other);
     }
 
     @Override

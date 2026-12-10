@@ -1,53 +1,48 @@
 package traincraft.vehicle.simulation;
 
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
-public final class CargoTank extends FluidStacksResourceHandler {
+public final class CargoTank extends FluidTank {
 
-    private final IntSupplier capacity;
-    private final Predicate<Fluid> accepts;
+    private final IntSupplier capacitySupplier;
 
     public CargoTank(IntSupplier capacity) {
         this(capacity, fluid -> fluid == Fluids.WATER);
     }
 
     public CargoTank(IntSupplier capacity, Predicate<Fluid> accepts) {
-        super(1, 0);
-        this.capacity = capacity;
-        this.accepts = accepts;
+        super(0, stack -> accepts.test(stack.getFluid()));
+        this.capacitySupplier = capacity;
     }
 
     @Override
-    public boolean isValid(int index, FluidResource resource) {
-        return accepts.test(resource.getFluid());
+    public int getCapacity() {
+        return capacitySupplier.getAsInt();
+    }
+
+    @Override
+    public int fill(FluidStack stack, FluidAction action) {
+        capacity = getCapacity();
+        if (amount() >= capacity) return 0;
+        return super.fill(stack, action);
     }
 
     public Fluid fluid() {
-        return getResource(0).getFluid();
-    }
-
-    @Override
-    protected int getCapacity(int index, FluidResource resource) {
-        return capacity.getAsInt();
+        return getFluid().getFluid();
     }
 
     public int amount() {
-        return getAmountAsInt(0);
+        return getFluidAmount();
     }
 
     public void fill(int millibuckets) {
@@ -55,42 +50,15 @@ public final class CargoTank extends FluidStacksResourceHandler {
     }
 
     public void fill(Fluid fluid, int millibuckets) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            insert(0, FluidResource.of(fluid), millibuckets, transaction);
-            transaction.commit();
-        }
+        if (millibuckets > 0) fill(new FluidStack(fluid, millibuckets), FluidAction.EXECUTE);
     }
 
     public void drain(int millibuckets) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            extract(0, getResource(0), millibuckets, transaction);
-            transaction.commit();
-        }
+        if (millibuckets > 0) drain(millibuckets, FluidAction.EXECUTE);
     }
 
-    public int moveFrom(ResourceHandler<FluidResource> source, int millibuckets) {
-        return move(source, this, millibuckets);
-    }
-
-    public int moveInto(ResourceHandler<FluidResource> target, int millibuckets) {
-        return move(this, target, millibuckets);
-    }
-
-    private int move(
-            ResourceHandler<FluidResource> source,
-            ResourceHandler<FluidResource> target,
-            int millibuckets) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            int moved =
-                    ResourceHandlerUtil.move(
-                            source,
-                            target,
-                            resource -> accepts.test(resource.getFluid()),
-                            millibuckets,
-                            transaction);
-            transaction.commit();
-            return moved;
-        }
+    public int moveFrom(IFluidHandler source, int millibuckets) {
+        return FluidUtil.tryFluidTransfer(this, source, millibuckets, true).getAmount();
     }
 
     public ItemStack drainContainer(Container container, int slot) {
@@ -101,23 +69,17 @@ public final class CargoTank extends FluidStacksResourceHandler {
         return exchange(container, slot, false);
     }
 
-    /**
-     * Exchanges one container from the slot, upstream's one bucket per call. A whole stack goes
-     * through NeoForge's bucket handler only when every bucket in it can be converted at once,
-     * which a tank with room for fewer never allows; a single split-off copy always can.
-     */
+    /** Exchange one container, leaving the rest of the stack untouched. */
     private ItemStack exchange(Container container, int slot, boolean drain) {
-        SimpleContainer single = new SimpleContainer(container.getItem(slot).copyWithCount(1));
-        ItemAccess access = ItemAccess.forHandlerIndexStrict(VanillaContainerWrapper.of(single), 0);
-        ResourceHandler<FluidResource> held = access.getCapability(Capabilities.Fluid.ITEM);
-        if (held == null) {
-            return ItemStack.EMPTY;
-        }
-        int moved = drain ? moveFrom(held, Integer.MAX_VALUE) : moveInto(held, Integer.MAX_VALUE);
-        if (moved == 0) {
-            return ItemStack.EMPTY;
-        }
+        ItemStack stack = container.getItem(slot);
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        var handler = FluidUtil.getFluidHandler(stack.copyWithCount(1)).orElse(null);
+        if (handler == null) return ItemStack.EMPTY;
+        FluidStack moved = drain
+                ? FluidUtil.tryFluidTransfer(this, handler, Integer.MAX_VALUE, true)
+                : FluidUtil.tryFluidTransfer(handler, this, Integer.MAX_VALUE, true);
+        if (moved.isEmpty()) return ItemStack.EMPTY;
         container.removeItem(slot, 1);
-        return single.getItem(0);
+        return handler.getContainer();
     }
 }

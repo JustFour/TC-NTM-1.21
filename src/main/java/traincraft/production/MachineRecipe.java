@@ -6,12 +6,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 /** Slot-addressed CE recipes. Empty input slots are significant in assembly/workbench recipes. */
-public record MachineRecipe(String machine, List<Input> inputs, ItemStackTemplate result, int duration, int chance, int diesel, int tier)
+public record MachineRecipe(String machine, List<Input> inputs, ItemStack result, int duration, int chance, int diesel, int tier)
         implements Recipe<MachineRecipe.Inventory> {
     public record Input(int slot, Ingredient ingredient, int count) {
         public static final Codec<Input> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -23,7 +23,7 @@ public record MachineRecipe(String machine, List<Input> inputs, ItemStackTemplat
     public static final MapCodec<MachineRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("machine").forGetter(MachineRecipe::machine),
             Input.CODEC.listOf().fieldOf("inputs").forGetter(MachineRecipe::inputs),
-            ItemStackTemplate.CODEC.fieldOf("result").forGetter(MachineRecipe::result),
+            ItemStack.CODEC.fieldOf("result").forGetter(MachineRecipe::result),
             Codec.intRange(0, 100000).optionalFieldOf("duration", 0).forGetter(MachineRecipe::duration),
             Codec.intRange(1, 100000).optionalFieldOf("chance", 1).forGetter(MachineRecipe::chance),
             Codec.intRange(0, 30000).optionalFieldOf("diesel", 0).forGetter(MachineRecipe::diesel),
@@ -50,12 +50,13 @@ public record MachineRecipe(String machine, List<Input> inputs, ItemStackTemplat
         }
         return true;
     }
-    @Override public ItemStack assemble(Inventory inventory) { return result.create(); }
+    public ItemStack assemble(Inventory inventory) { return result.copy(); }
+    @Override public ItemStack assemble(Inventory inventory, HolderLookup.Provider registries) { return assemble(inventory); }
+    @Override public ItemStack getResultItem(HolderLookup.Provider registries) { return result.copy(); }
+    @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public boolean showNotification() { return false; }
     @Override public boolean isSpecial() { return true; }
-    @Override public String group() { return ""; }
+    @Override public String getGroup() { return ""; }
     @Override public RecipeSerializer<MachineRecipe> getSerializer() { return ProductionRegistry.SERIALIZER.get(); }
     @Override public RecipeType<MachineRecipe> getType() { return ProductionRegistry.RECIPE_TYPE.get(); }
-    @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
-    @Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
 }

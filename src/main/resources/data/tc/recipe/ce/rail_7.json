@@ -4,7 +4,7 @@
   "inputs": [
     {
       "slot": 2,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     }
   ],
   "result": {

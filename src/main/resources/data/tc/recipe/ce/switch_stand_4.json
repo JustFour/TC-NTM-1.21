@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 2,
-      "ingredient": "minecraft:lever"
+      "ingredient": { "item": "minecraft:lever" }
     },
     {
       "slot": 5,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:stick"
+      "ingredient": { "item": "minecraft:stick" }
     }
   ],
   "result": {

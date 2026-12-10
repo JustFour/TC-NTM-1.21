@@ -4,23 +4,23 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 2,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 6,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     }
   ],
   "result": {

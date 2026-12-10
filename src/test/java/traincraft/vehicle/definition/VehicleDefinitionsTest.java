@@ -12,7 +12,7 @@ import java.util.Set;
 
 class VehicleDefinitionsTest {
 
-    private static final int ROWS = 502;
+    private static final int ROWS = 503;
 
     @Test
     void theWholeTableLoads() {

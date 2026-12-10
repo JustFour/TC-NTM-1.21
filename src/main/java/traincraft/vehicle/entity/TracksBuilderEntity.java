@@ -11,8 +11,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +21,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
@@ -30,8 +32,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
@@ -82,11 +83,14 @@ public abstract class TracksBuilderEntity extends FreightEntity {
             SynchedEntityData.defineId(TracksBuilderEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> TEMPLATE =
             SynchedEntityData.defineId(TracksBuilderEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> CHUNK_LOADING =
+            SynchedEntityData.defineId(TracksBuilderEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int fuel;
     private Vec3 push = Vec3.ZERO;
     private boolean skipTick = true;
     private int lastRailLevel = Integer.MIN_VALUE;
+    private ChunkPos loadedChunk;
 
     public enum Status {
         STOPPED("Stopped"),
@@ -124,6 +128,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         builder.define(STATUS_DETAIL, "");
         builder.define(STARTED, false);
         builder.define(TEMPLATE, ",".repeat(TEMPLATE_CELLS - 1));
+        builder.define(CHUNK_LOADING, false);
     }
 
     public int getFuel() {
@@ -157,7 +162,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         float yaw = getYRot() + 180.0F;
         setYRot(yaw);
         setYHeadRot(yaw);
-        push = Direction.fromYRot(yaw).getUnitVec3();
+        push = Vec3.atLowerCornerOf(Direction.fromYRot(yaw).getNormal());
         setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
     }
 
@@ -165,9 +170,46 @@ public abstract class TracksBuilderEntity extends FreightEntity {
     public void setStarted(boolean started) {
         entityData.set(STARTED, started);
         if (started) {
-            push = Direction.fromYRot(getYRot()).getUnitVec3();
+            push = Vec3.atLowerCornerOf(Direction.fromYRot(getYRot()).getNormal());
             setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
         }
+    }
+
+    /** Whether the builder keeps the chunks around it loaded while it works. */
+    public boolean isChunkLoading() {
+        return entityData.get(CHUNK_LOADING);
+    }
+
+    public void setChunkLoading(boolean loading) {
+        entityData.set(CHUNK_LOADING, loading);
+        if (!loading) {
+            forceChunks(false);
+            loadedChunk = null;
+        }
+    }
+
+    private void forceChunks(boolean add) {
+        if (loadedChunk == null || !(level() instanceof ServerLevel server)) {
+            return;
+        }
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                traincraft.Traincraft.CHUNK_TICKETS.forceChunk(server, this, loadedChunk.x + x, loadedChunk.z + z, add, false);
+            }
+        }
+    }
+
+    private void tickChunkLoading() {
+        if (!isChunkLoading()) {
+            return;
+        }
+        ChunkPos current = chunkPosition();
+        if (current.equals(loadedChunk)) {
+            return;
+        }
+        forceChunks(false);
+        loadedChunk = current;
+        forceChunks(true);
     }
 
     public int getPlannedHeight() {
@@ -182,7 +224,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
     public List<Block> templateBlocks() {
         List<Block> blocks = new ArrayList<>();
         for (String id : entityData.get(TEMPLATE).split(",", -1)) {
-            Identifier identifier = Identifier.tryParse(id);
+            ResourceLocation identifier = ResourceLocation.tryParse(id);
             blocks.add(identifier == null ? null : BuiltInRegistries.BLOCK.getOptional(identifier).orElse(null));
         }
         while (blocks.size() < TEMPLATE_CELLS) {
@@ -232,6 +274,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         if (level().isClientSide()) {
             return;
         }
+        tickChunkLoading();
         if (getPlannedHeight() == 0) {
             setPlannedHeight(railPosition().getY());
         }
@@ -254,7 +297,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         } else {
             setStatus(Status.WORKING, "");
             if (push.horizontalDistance() <= 0.01) {
-                push = facing().getUnitVec3();
+                push = Vec3.atLowerCornerOf(facing().getNormal());
             }
             Vec3 motion = getDeltaMovement();
             if (motion.x * push.x + motion.z * push.z < 0.0) {
@@ -282,7 +325,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         }
         fuel += worth;
         if (isDieselCanister(stack)) {
-            store(new ItemStack(ProductionRegistry.item("empty_canister")));
+            store(new ItemStack(com.hbm.items.ModItems.canister_empty.get()));
         }
         stack.shrink(1);
     }
@@ -295,11 +338,13 @@ public abstract class TracksBuilderEntity extends FreightEntity {
         if (isDieselCanister(stack)) {
             return DIESEL_FUEL;
         }
-        return level.fuelValues().burnDuration(stack) > 0 ? COAL_FUEL : 0;
+        return stack.getBurnTime(null) > 0 ? COAL_FUEL : 0;
     }
 
     private static boolean isDieselCanister(ItemStack stack) {
-        return stack.is(ProductionRegistry.item("diesel")) || stack.is(ProductionRegistry.item("refined_fuel"));
+        return stack.is(ProductionRegistry.item("diesel")) || stack.is(ProductionRegistry.item("refined_fuel"))
+                || stack.is(com.hbm.items.ModFluidNetItems.canister_full.get())
+                        && traincraft.ntm.CarFluids.isFuel(com.hbm.tileentity.machine.MachineFluidContainerIO.heldFluid(stack));
     }
 
     private void refillFromLinked() {
@@ -606,7 +651,7 @@ public abstract class TracksBuilderEntity extends FreightEntity {
             }
         }
         if (!placeInCargo(this, DUG_FROM, drop)) {
-            spawnAtLocation((ServerLevel) level(), drop, 1.0F);
+            spawnAtLocation(drop, 1.0F);
         }
     }
 
@@ -667,21 +712,32 @@ public abstract class TracksBuilderEntity extends FreightEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) {
+            forceChunks(false);
+            loadedChunk = null;
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        fuel = input.getIntOr("fuel", 0);
-        setPlannedHeight(input.getIntOr("plannedHeight", 0));
-        setStarted(input.getBooleanOr("started", false));
-        entityData.set(TEMPLATE, input.getStringOr("template", ",".repeat(TEMPLATE_CELLS - 1)));
+        fuel = input.getInt("fuel");
+        setPlannedHeight(input.getInt("plannedHeight"));
+        setStarted(input.getBoolean("started"));
+        setChunkLoading(input.getBoolean("chunkLoading"));
+        entityData.set(TEMPLATE, (input.contains("template", net.minecraft.nbt.Tag.TAG_STRING) ? input.getString("template") : ",".repeat(TEMPLATE_CELLS - 1)));
         entityData.set(FUEL, fuel);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putInt("fuel", fuel);
         output.putInt("plannedHeight", getPlannedHeight());
         output.putBoolean("started", isStarted());
+        output.putBoolean("chunkLoading", isChunkLoading());
         output.putString("template", entityData.get(TEMPLATE));
     }
 }

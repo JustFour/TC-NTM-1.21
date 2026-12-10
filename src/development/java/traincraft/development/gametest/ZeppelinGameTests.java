@@ -35,7 +35,7 @@ final class ZeppelinGameTests {
         helper.assertTrue(zeppelin.getBbWidth() > 3.0F, "One-balloon zeppelin lost its 3.4 width");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(zeppelin.position());
-        zeppelin.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        zeppelin.interact(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getVehicle() == zeppelin, "Click did not board the zeppelin");
         helper.succeed();
     }
@@ -64,7 +64,7 @@ final class ZeppelinGameTests {
     private static void bomb(GameTestHelper helper) {
         ZeppelinEntity zeppelin = helper.spawn(EntityRegistry.ZEPPELIN.get(), new Vec3(5, 6, 5));
         Player rider = helper.makeMockPlayer(GameType.SURVIVAL);
-        rider.startRiding(zeppelin, true, false);
+        rider.startRiding(zeppelin, true);
         zeppelin.setItem(3, new ItemStack(Items.TNT, 2));
         zeppelin.setKeyHeld(ZeppelinEntity.KEY_BOMB, true);
         zeppelin.setKeyHeld(ZeppelinEntity.KEY_BOMB, true);
@@ -85,11 +85,11 @@ final class ZeppelinGameTests {
         BlockPos floor = helper.absolutePos(new BlockPos(8, 1, 5));
         helper.getLevel().setBlockAndUpdate(floor.below(), Blocks.STONE.defaultBlockState());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.snapTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, 0.0F, 90.0F);
+        player.moveTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, 0.0F, 90.0F);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TraincraftItems.item("zeppelin")));
         TraincraftItems.item("zeppelin").use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         var placed = helper.getLevel().getEntitiesOfClass(ZeppelinEntity.class, new net.minecraft.world.phys.AABB(floor).inflate(12.0));
-        ZeppelinEntity probe = EntityRegistry.ZEPPELIN.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        ZeppelinEntity probe = EntityRegistry.ZEPPELIN.get().create(helper.getLevel());
         probe.setYRot(player.getYRot());
         String detail = "";
         for (double shift = 0.0; shift <= 8.0; shift += 2.0) {
@@ -114,7 +114,7 @@ final class ZeppelinGameTests {
             }
         }
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.snapTo(floor.getX() + 0.5, floor.getY(), floor.getZ() - 4.0, 0.0F, 45.0F);
+        player.moveTo(floor.getX() + 0.5, floor.getY(), floor.getZ() - 4.0, 0.0F, 45.0F);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TraincraftItems.item("airship")));
         var result = TraincraftItems.item("airship").use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         int placed = helper.getLevel().getEntitiesOfClass(ZeppelinEntity.class, new net.minecraft.world.phys.AABB(floor).inflate(12.0)).size();

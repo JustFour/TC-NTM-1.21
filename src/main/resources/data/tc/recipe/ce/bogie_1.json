@@ -2,29 +2,11 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 1,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 3,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 4,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 5,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 7,
-      "ingredient": "#c:ingots/steel"
-    }
+    { "slot": 1, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 3, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 5, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 7, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 4, "ingredient": { "tag": "c:ingots/steel" } }
   ],
-  "result": {
-    "id": "tc:bogie",
-    "count": 4
-  }
+  "result": { "id": "tc:bogie", "count": 4 }
 }

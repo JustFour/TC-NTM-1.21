@@ -7,9 +7,8 @@ import java.util.function.Consumer;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -44,20 +43,20 @@ final class LockGameTests {
     }
 
     private static Player operator(GameTestHelper helper, String item) {
-        Player operator = new Player(helper.getLevel(), new GameProfile(UUID.randomUUID(), "operator")) {
+        Player operator = new Player(helper.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "operator")) {
             @Override
-            public GameType gameMode() {
-                return GameType.SURVIVAL;
-            }
-
-            @Override
-            public boolean isClientAuthoritative() {
+            public boolean isSpectator() {
                 return false;
             }
 
             @Override
-            public PermissionSet permissions() {
-                return PermissionSet.ALL_PERMISSIONS;
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            protected int getPermissionLevel() {
+                return 4;
             }
         };
         operator.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TraincraftItems.item(item)));
@@ -72,10 +71,10 @@ final class LockGameTests {
 
     private static void wrenchLock(GameTestHelper helper) {
         Player owner = holding(helper, GameType.SURVIVAL, "composite_wrench");
-        RollingStockEntity cart = cart(helper, owner.getGameProfile().name());
-        cart.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        RollingStockEntity cart = cart(helper, owner.getGameProfile().getName());
+        cart.interact(owner, InteractionHand.MAIN_HAND);
         helper.assertTrue(cart.isLocked(), "Wrench did not lock the owner's cart");
-        cart.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        cart.interact(owner, InteractionHand.MAIN_HAND);
         helper.assertTrue(!cart.isLocked(), "Second wrench click did not unlock");
         helper.succeed();
     }
@@ -83,10 +82,10 @@ final class LockGameTests {
     private static void strangerBook(GameTestHelper helper) {
         RollingStockEntity cart = cart(helper, "SomebodyElse");
         Player stranger = holding(helper, GameType.SURVIVAL, "admin_book");
-        cart.interact(stranger, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        cart.interact(stranger, InteractionHand.MAIN_HAND);
         helper.assertTrue(!cart.isLocked(), "A stranger locked somebody else's cart");
         Player operator = operator(helper, "admin_book");
-        cart.interact(operator, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        cart.interact(operator, InteractionHand.MAIN_HAND);
         helper.assertTrue(cart.isLocked(), "The admin book did not lock for an operator");
         helper.succeed();
     }
@@ -116,11 +115,11 @@ final class LockGameTests {
 
     private static void stockCarBoardsMob(GameTestHelper helper) {
         RollingStockEntity stockCar = helper.spawn(EntityRegistry.PASSENGER_STOCK_CAR.get(), new Vec3(5, 3, 5));
-        var pig = helper.spawn(EntityTypes.PIG, new Vec3(5, 3, 5.4));
+        var pig = helper.spawn(EntityType.PIG, new Vec3(5, 3, 5.4));
         StockCollision.apply(stockCar, pig);
         helper.assertTrue(pig.getVehicle() == stockCar, "The stock car did not take the pig aboard");
         RollingStockEntity freight = helper.spawn(EntityRegistry.FREIGHT_CART_YELLOW.get(), new Vec3(5, 3, 9));
-        var cow = helper.spawn(EntityTypes.COW, new Vec3(5, 3, 9.4));
+        var cow = helper.spawn(EntityType.COW, new Vec3(5, 3, 9.4));
         StockCollision.apply(freight, cow);
         helper.assertTrue(cow.getVehicle() == null, "A freight cart took a cow aboard");
         helper.succeed();
@@ -129,7 +128,7 @@ final class LockGameTests {
     private static void forneyPlain(GameTestHelper helper) {
         ForneyLocomotiveEntity forney = helper.spawn(EntityRegistry.LOCO_STEAM_FORNEY.get(), new Vec3(5, 3, 5));
         Player driver = helper.makeMockPlayer(GameType.SURVIVAL);
-        driver.startRiding(forney, true, false);
+        driver.startRiding(forney, true);
         helper.assertTrue(forney.getMaxSpeed() == forney.spec().maxSpeed(), "Speed multiplied for a plain driver");
         helper.assertTrue(forney.currentHorsePower() == forney.spec().horsePower(), "Power multiplied for a plain driver");
         helper.succeed();

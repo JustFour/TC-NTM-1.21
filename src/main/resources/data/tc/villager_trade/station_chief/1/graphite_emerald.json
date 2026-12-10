@@ -1,6 +1,6 @@
 {
   "wants": {
-    "id": "tc:graphite",
+    "id": "hbm:ingot_graphite",
     "count": 10
   },
   "gives": {

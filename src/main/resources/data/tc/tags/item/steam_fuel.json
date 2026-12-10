@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:coal",
+    "minecraft:charcoal",
+    "minecraft:coal_block",
+    { "id": "#c:cokes", "required": false },
+    { "id": "hbm:lignite", "required": false },
+    { "id": "hbm:briquette_coal", "required": false },
+    { "id": "hbm:briquette_lignite", "required": false },
+    { "id": "hbm:powder_coal", "required": false },
+    { "id": "hbm:powder_lignite", "required": false }
+  ]
+}

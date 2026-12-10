@@ -12,8 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 
 import traincraft.vehicle.inventory.WorkCartMenu;
 
@@ -38,6 +37,26 @@ public abstract class WorkCartEntity extends FreightEntity {
     @Override
     protected int cargoSlots() {
         return 3;
+    }
+
+    /** A work cart is a crew car: there is room aboard for someone to ride along. */
+    @Override
+    protected boolean seatsRider() {
+        return true;
+    }
+
+    /**
+     * The seat point, in blocks above the cart's origin before the stock scale: the top of the floor (or bench)
+     * under the middle of the car plus 0.38. The game puts the rider's feet 0.6 below the attachment point, which is
+     * the seat point less 0.4, and a sitting player's seat is 0.625 above their feet. Without it the
+     * rider would sit on top of the hitbox, in the roof. SeatTest checks it against each model.
+     */
+    protected abstract double seatHeight();
+
+    @Override
+    protected net.minecraft.world.phys.Vec3 getPassengerAttachmentPoint(
+            net.minecraft.world.entity.Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+        return new net.minecraft.world.phys.Vec3(0.0, driverFeetOffset(passenger, seatHeight()), 0.0);
     }
 
     @Override
@@ -79,14 +98,14 @@ public abstract class WorkCartEntity extends FreightEntity {
         ItemStack result = smeltingResult(server);
         if (burn == 0 && !result.isEmpty() && fits(result)) {
             ItemStack fuel = getItem(FUEL_SLOT);
-            int ticks = fuel.getBurnTime(null, server.fuelValues());
+            int ticks = fuel.getBurnTime(null);
             if (ticks > 0) {
                 burn = ticks;
                 entityData.set(BURN_TOTAL, ticks);
-                var remainder = fuel.getItem().getCraftingRemainder();
+                var remainder = fuel.getCraftingRemainingItem();
                 fuel.shrink(1);
-                if (fuel.isEmpty() && remainder != null) {
-                    setItem(FUEL_SLOT, remainder.create());
+                if (fuel.isEmpty() && !remainder.isEmpty()) {
+                    setItem(FUEL_SLOT, remainder);
                 }
             }
         }
@@ -116,9 +135,9 @@ public abstract class WorkCartEntity extends FreightEntity {
         if (input.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return server.recipeAccess()
+        return server.getRecipeManager()
                 .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), server)
-                .map(holder -> holder.value().assemble(new SingleRecipeInput(input)))
+                .map(holder -> holder.value().assemble(new SingleRecipeInput(input), server.registryAccess()))
                 .orElse(ItemStack.EMPTY);
     }
 
@@ -130,15 +149,15 @@ public abstract class WorkCartEntity extends FreightEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        entityData.set(BURN, input.getIntOr("furnaceBurnTime", 0));
-        entityData.set(BURN_TOTAL, input.getIntOr("currentItemBurnTime", 0));
-        entityData.set(COOK, input.getIntOr("furnaceCookTime", 0));
+        entityData.set(BURN, input.getInt("furnaceBurnTime"));
+        entityData.set(BURN_TOTAL, input.getInt("currentItemBurnTime"));
+        entityData.set(COOK, input.getInt("furnaceCookTime"));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putInt("furnaceBurnTime", entityData.get(BURN));
         output.putInt("currentItemBurnTime", entityData.get(BURN_TOTAL));

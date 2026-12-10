@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "tc:raw_plastic"
+    "tc:raw_plastic",
+    { "id": "#c:ingots/any_plastic", "required": false }
   ]
 }

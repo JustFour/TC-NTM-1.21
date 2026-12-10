@@ -39,6 +39,13 @@ class RecipeCatalogTest {
     private static void collectIngredients(JsonElement element, List<String> into) {
         if (element.isJsonPrimitive()) {
             into.add(element.getAsString());
+        } else if (element.isJsonObject()) {
+            JsonObject ingredient = element.getAsJsonObject();
+            if (ingredient.has("item")) {
+                into.add(ingredient.get("item").getAsString());
+            } else if (ingredient.has("tag")) {
+                into.add("#" + ingredient.get("tag").getAsString());
+            }
         } else if (element.isJsonArray()) {
             element.getAsJsonArray().forEach(child -> collectIngredients(child, into));
         }
@@ -111,11 +118,12 @@ class RecipeCatalogTest {
             JsonObject recipe = new Gson().fromJson(Files.readString(path), JsonObject.class);
             results.add(recipe.getAsJsonObject("result").get("id").getAsString());
         }
-        List<String> expected = List.of("tc:assembly_table_i", "tc:assembly_table_ii", "tc:assembly_table_iii", "tc:train_workbench", "tc:distillation_tower",
-                "tc:open_hearth_furnace", "tc:lantern", "tc:stopper", "tc:embedded_stopper", "tc:american_stopper", "tc:switch_stand", "tc:wig_wag",
-                "tc:water_wheel", "tc:wind_mill", "tc:diesel_generator", "tc:bridge_pillar", "tc:overalls", "tc:jacket", "tc:hat", "tc:recipe_book",
+        // The hearth, distillation tower and generators retired in favour of NTM machines; copper ingots come from smelting.
+        List<String> expected = List.of("tc:assembly_table_i", "tc:assembly_table_ii", "tc:assembly_table_iii", "tc:train_workbench",
+                "tc:lantern", "tc:stopper", "tc:embedded_stopper", "tc:american_stopper", "tc:switch_stand", "tc:wig_wag",
+                "tc:bridge_pillar", "tc:overalls", "tc:jacket", "tc:hat", "tc:recipe_book",
                 "tc:chunk_loader_activator", "tc:bolt", "tc:composite_wrench", "tc:zeppelin", "tc:airship", "tc:balloon", "tc:propeller", "tc:steam_engine",
-                "minecraft:copper_ingot", "tc:steel_ingot", "tc:asphalt", "tc:asphalt_slab", "tc:asphalt_stairs", "tc:ballast", "tc:speed_sign", "tc:k_signal",
+                "hbm:ingot_steel", "tc:asphalt", "tc:asphalt_slab", "tc:asphalt_stairs", "tc:ballast", "tc:speed_sign", "tc:k_signal",
                 "tc:spanish_signal", "tc:metro_madrid_pole", "tc:overhead_wire", "tc:overhead_wire_double", "tc:track_small_straight", "tc:loco_steam_alice",
                 "tc:loco_steam_br80", "tc:freight_cart_yellow", "tc:loco_diesel_sd40");
         List<String> missing = expected.stream().filter(result -> !results.contains(result)).toList();

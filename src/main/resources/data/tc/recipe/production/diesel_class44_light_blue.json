@@ -4,52 +4,52 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:controls",
+      "ingredient": { "item": "tc:controls" },
       "count": 2
     },
     {
       "slot": 1,
-      "ingredient": "tc:bogie",
+      "ingredient": { "item": "tc:bogie" },
       "count": 3
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 2
     },
     {
       "slot": 4,
-      "ingredient": "tc:steel_chimney",
+      "ingredient": { "item": "tc:steel_chimney" },
       "count": 1
     },
     {
       "slot": 5,
-      "ingredient": "tc:steel_cab",
+      "ingredient": { "item": "tc:steel_cab" },
       "count": 1
     },
     {
       "slot": 6,
-      "ingredient": "tc:electric_motor",
+      "ingredient": { "item": "tc:electric_motor" },
       "count": 4
     },
     {
       "slot": 7,
-      "ingredient": "tc:diesel_engine",
+      "ingredient": { "item": "tc:diesel_engine" },
       "count": 4
     },
     {
       "slot": 8,
-      "ingredient": "tc:generator",
+      "ingredient": { "item": "tc:generator" },
       "count": 2
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:light_blue_dye",
+      "ingredient": { "item": "minecraft:light_blue_dye" },
       "count": 2
     }
   ],

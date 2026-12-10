@@ -2,7 +2,7 @@ package traincraft.development.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -179,7 +179,7 @@ final class CollisionGameTests {
 
     private static void vanillaMinecart(GameTestHelper helper) {
         var one = stock(helper, false, new Vec3(5, 3, 5), 0);
-        var two = helper.spawn(EntityTypes.MINECART, new Vec3(5, 3, 6));
+        var two = helper.spawn(EntityType.MINECART, new Vec3(5, 3, 6));
         one.setDeltaMovement(0, 0, 0.1);
         one.collisions().tick(one);
         helper.assertTrue(two.getDeltaMovement().z > 0.04, "Freight did not push a vanilla cart");
@@ -201,7 +201,7 @@ final class CollisionGameTests {
         loco.alignToTrackOnPlacement();
         Vec3 bogie = loco.bogiePosition();
         helper.assertTrue(bogie != null, "Missing bogie");
-        var mob = helper.spawn(EntityTypes.PIG, new Vec3(1, 3, 1));
+        var mob = helper.spawn(EntityType.PIG, new Vec3(1, 3, 1));
         mob.setPos(bogie.add(0.2, -RollingStockEntity.Y_OFFSET, 0.2));
         helper.assertTrue(
                 !loco.getBoundingBox().inflate(0.2).intersects(mob.getBoundingBox()),
@@ -224,7 +224,7 @@ final class CollisionGameTests {
         var loco = stock(helper, true, new Vec3(5, 3, 5), 0);
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(loco.position().add(0, 0, 0.2));
-        player.startRiding(loco, true, false);
+        player.startRiding(loco, true);
         helper.assertTrue(player.getVehicle() == loco, "Test driver did not board");
         loco.setDeltaMovement(0, 0, 0.4);
         float health = player.getHealth();
@@ -238,7 +238,7 @@ final class CollisionGameTests {
     private static void speedThresholds(GameTestHelper helper) {
         for (double kmh : new double[] {0, 20, 40, 70}) {
             var loco = stock(helper, true, new Vec3(5, 3, 5), 0);
-            var pig = helper.spawn(EntityTypes.PIG, new Vec3(5, 3, 5.3));
+            var pig = helper.spawn(EntityType.PIG, new Vec3(5, 3, 5.3));
             loco.setDeltaMovement(0, 0, kmh / 216.0);
             float health = pig.getHealth();
             StockCollision.apply(loco, pig);
@@ -273,7 +273,8 @@ final class CollisionGameTests {
                     level.setBlockAndUpdate(origin.offset(p.dx(), p.dy(), p.dz()).below(),
                             Blocks.STONE.defaultBlockState());
                 }
-                helper.assertTrue(TrackPlacer.apply(level, origin, plan).placed(), "Slope placement failed");
+                var placed = TrackPlacer.apply(level, origin, plan);
+                helper.assertTrue(placed.placed(), "Slope placement failed for " + type + " facing " + facing + ": " + placed.reason());
                 for (var p : plan.placements()) {
                     BlockPos at = origin.offset(p.dx(), p.dy(), p.dz());
                     double height = level.getBlockEntity(at)
@@ -395,7 +396,7 @@ final class CollisionGameTests {
     /** Stock made for the test alone: not added to the level, so only the test ticks it. */
     private static <T extends RollingStockEntity> T onLine(
             GameTestHelper helper, net.minecraft.world.entity.EntityType<T> type, BlockPos origin, double z) {
-        T stock = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        T stock = type.create(helper.getLevel());
         stock.setPos(origin.getX() + 0.5, origin.getY() + 0.2 + RollingStockEntity.Y_OFFSET, z);
         stock.alignToTrackOnPlacement();
         return stock;
@@ -525,7 +526,7 @@ final class CollisionGameTests {
                     .equals(traincraft.Traincraft.MODID)) {
                 continue;
             }
-            var probe = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            var probe = type.create(helper.getLevel());
             if (probe instanceof RollingStockEntity) types.add(type);
             if (probe != null) probe.discard();
         }
@@ -620,15 +621,11 @@ final class CollisionGameTests {
                 20,
                 () -> {
                     helper.assertTrue(!wreck.hasAnyLink() && !other.hasAnyLink(), "The wreck coupled");
-                    var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                            net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+                    var output = new net.minecraft.nbt.CompoundTag();
                     wreck.saveWithoutId(output);
                     var copy = EntityRegistry.FREIGHT_CART_YELLOW.get()
-                            .create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    copy.load(net.minecraft.world.level.storage.TagValueInput.create(
-                            net.minecraft.util.ProblemReporter.DISCARDING,
-                            helper.getLevel().registryAccess(),
-                            output.buildResult()));
+                            .create(helper.getLevel());
+                    copy.load(output);
                     helper.assertTrue(copy.isWrecked(), "Being derailed did not survive a save");
                     helper.succeed();
                 });

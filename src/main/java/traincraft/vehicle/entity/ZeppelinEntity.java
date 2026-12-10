@@ -20,7 +20,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,8 +34,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,7 +69,6 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     private boolean altitude;
     private boolean idle;
     private int bombTimer;
-    private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
 
     public ZeppelinEntity(EntityType<? extends ZeppelinEntity> type, Level level, boolean twoBalloons) {
         super(type, level);
@@ -138,7 +135,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
         }
         switch (key) {
             case KEY_ASCEND -> {
-                if (getFuel() > 0 && getY() < level().getMaxY()) {
+                if (getFuel() > 0 && getY() < level().getMaxBuildHeight()) {
                     altitude = true;
                     idle = false;
                 }
@@ -193,7 +190,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     }
 
     @Override
-    public boolean canBeCollidedWith(Entity other) {
+    public boolean canBeCollidedWith() {
         return !isRemoved();
     }
 
@@ -208,7 +205,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (getFirstPassenger() != null && getFirstPassenger() != player) {
             return InteractionResult.PASS;
         }
@@ -229,9 +226,18 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
         return new Vec3(Math.cos(yaw) * 0.6, twoBalloons ? 0.4 : 0.04, Math.sin(yaw) * 0.6);
     }
 
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYaw, lerpPitch;
+
     @Override
-    public InterpolationHandler getInterpolation() {
-        return interpolation;
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpYaw = yaw;
+        lerpPitch = pitch;
+        lerpSteps = Math.max(1, steps);
     }
 
     private void alignBalloon() {
@@ -274,7 +280,9 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     @Override
     public void tick() {
         super.tick();
-        interpolation.interpolate();
+        if (lerpSteps > 0) {
+            lerpPositionAndRotationStep(lerpSteps--, lerpX, lerpY, lerpZ, lerpYaw, lerpPitch);
+        }
         resetFallDistance();
         alignBalloon();
         if (level().isClientSide()) {
@@ -304,7 +312,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
         if (random.nextInt(4) == 0 && getFuel() > 0) {
             entityData.set(FUEL, getFuel() - 1);
         }
-        double y = altitude && getY() < level().getMaxY() ? 0.051 : idle ? 0.0 : -0.021;
+        double y = altitude && getY() < level().getMaxBuildHeight() ? 0.051 : idle ? 0.0 : -0.021;
         x = Math.max(-SPEED_LIMIT, Math.min(SPEED_LIMIT, x));
         z = Math.max(-SPEED_LIMIT, Math.min(SPEED_LIMIT, z));
         if (onGround()) {
@@ -354,7 +362,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
         if (fuel.isEmpty()) {
             return;
         }
-        int burn = fuel.getBurnTime(null, level().fuelValues());
+        int burn = fuel.getBurnTime(null);
         if (burn > 0 && burn * 0.05F + getFuel() < MAX_FUEL) {
             entityData.set(FUEL, getFuel() + burn);
             fuel.shrink(1);
@@ -362,8 +370,12 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     }
 
     @Override
+    public boolean hurt(DamageSource source, float damage) {
+        return level() instanceof ServerLevel server && hurtServer(server, source, damage);
+    }
+
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (isInvulnerableToBase(source)) {
+        if (isInvulnerableTo(source)) {
             return false;
         }
         setHurtDir(-getHurtDir());
@@ -374,7 +386,7 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
             ejectPassengers();
             discard();
             if (!(source.getEntity() instanceof Player player && player.getAbilities().instabuild)) {
-                spawnAtLocation(level, new ItemStack(TraincraftItems.item(twoBalloons ? "airship" : "zeppelin")), 0.0F);
+                spawnAtLocation(new ItemStack(TraincraftItems.item(twoBalloons ? "airship" : "zeppelin")), 0.0F);
                 net.minecraft.world.Containers.dropContents(level, blockPosition(), cargo);
             }
         }
@@ -442,16 +454,16 @@ public class ZeppelinEntity extends VehicleEntity implements Container, MenuProv
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        cargo.load(input);
-        entityData.set(FUEL, input.getIntOr("fuel", 0));
-        altitude = input.getBooleanOr("altitude", false);
-        idle = input.getBooleanOr("idle", false);
+    protected void readAdditionalSaveData(CompoundTag input) {
+        cargo.load(input, registryAccess());
+        entityData.set(FUEL, input.getInt("fuel"));
+        altitude = input.getBoolean("altitude");
+        idle = input.getBoolean("idle");
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        cargo.save(output);
+    protected void addAdditionalSaveData(CompoundTag output) {
+        cargo.save(output, registryAccess());
         output.putInt("fuel", getFuel());
         output.putBoolean("altitude", altitude);
         output.putBoolean("idle", idle);

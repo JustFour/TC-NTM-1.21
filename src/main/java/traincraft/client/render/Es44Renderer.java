@@ -3,95 +3,70 @@ package traincraft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import traincraft.client.render.models.VehicleModels;
 import traincraft.client.render.state.RollingStockRenderState;
 import traincraft.vehicle.entity.Es44LocomotiveEntity;
 
-/** RenderEnum.ES44 plus the two truck draws in ModelES44.render. */
-public final class Es44Renderer extends EntityRenderer<Es44LocomotiveEntity, RollingStockRenderState> {
+import java.util.Locale;
 
+public final class Es44Renderer extends StockEntityRenderer<Es44LocomotiveEntity> {
     public Es44Renderer(EntityRendererProvider.Context context) {
         super(context);
-        shadowRadius = 0;
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(Es44LocomotiveEntity entity) {
-        return RollingStockRenderer.cullingBox(entity);
+    public ResourceLocation getTextureLocation(Es44LocomotiveEntity entity) {
+        return RollingStockRenderer.texture("es44_" + entity.getColour().toLowerCase(Locale.ROOT));
     }
 
     @Override
-    public RollingStockRenderState createRenderState() {
-        return new RollingStockRenderState();
-    }
-
-    @Override
-    public void extractRenderState(Es44LocomotiveEntity entity, RollingStockRenderState state, float partial) {
-        super.extractRenderState(entity, state, partial);
-        state.yaw = entity.getYRot();
-        state.pitch = entity.getXRot();
-        state.hurtTime = entity.getHurtTime();
-        state.hurtDir = entity.getHurtDir();
-        state.damage = entity.getDamage();
-        state.partialTicks = partial;
-        state.colour = entity.getColour();
-        state.engineNumber = entity.getEngineNumber();
-    }
-
-    @Override
-    public void submit(RollingStockRenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void render(Es44LocomotiveEntity entity, float yaw, float partialTicks, PoseStack stack,
+            MultiBufferSource buffers, int light) {
+        RollingStockRenderState state = RollingStockRenderState.capture(entity, partialTicks);
         stack.pushPose();
-        stack.translate(0, -0.3, 0);
-        stack.mulPose(Axis.YP.rotationDegrees(90 - state.yaw));
-        stack.mulPose(Axis.ZP.rotationDegrees(-state.pitch));
-        RollingStockRenderer.applyHurtWobble(stack, state);
+        RollingStockRenderer.applyStockPose(stack, state);
         stack.translate(-2.2, 0.15, 0);
         stack.mulPose(Axis.YP.rotationDegrees(180));
         stack.mulPose(Axis.ZP.rotationDegrees(180));
-        draw("es44", "es44_" + state.colour.toLowerCase(java.util.Locale.ROOT), state.lightCoords, stack, collector);
-        drawEngineNumber(state, stack, collector);
+        draw("es44", "es44_" + state.colour.toLowerCase(Locale.ROOT), light, stack, buffers);
+        drawEngineNumber(entity.getEngineNumber(), stack, buffers, light);
 
         // CE gives the Orange livery light grey trucks and every other livery black ones.
         String truck = state.colour.equals("Orange") ? "newgevotruck_lightgrey" : "newgevotruck_black";
         stack.pushPose();
         stack.translate(-1.8, 0, 0);
-        draw("es44_truck", truck, state.lightCoords, stack, collector);
+        draw("es44_truck", truck, light, stack, buffers);
         stack.mulPose(Axis.YP.rotationDegrees(180));
         stack.translate(-3.65, 0, 0);
-        draw("es44_truck", truck, state.lightCoords, stack, collector);
+        draw("es44_truck", truck, light, stack, buffers);
         stack.popPose();
         stack.popPose();
+        super.render(entity, yaw, partialTicks, stack, buffers, light);
     }
 
-    private static void drawEngineNumber(
-            RollingStockRenderState state, PoseStack stack, SubmitNodeCollector collector) {
-        if (state.engineNumber.isEmpty()) return;
-        var text = Component.literal(state.engineNumber).getVisualOrderText();
-        for (float side : new float[] {-1.0F, 1.0F}) {
+    private void drawEngineNumber(String number, PoseStack stack, MultiBufferSource buffers, int light) {
+        if (number.isEmpty()) return;
+        var text = Component.literal(number).getVisualOrderText();
+        for (int side = -1; side <= 1; side += 2) {
             stack.pushPose();
             stack.translate(0.35F, -1.55F, side * 0.571F);
             if (side > 0) stack.mulPose(Axis.YP.rotationDegrees(180));
             stack.scale(0.0125F, -0.0125F, 0.0125F);
-            collector.submitText(stack, -3.0F * state.engineNumber.length(), 0, text, false,
-                    Font.DisplayMode.POLYGON_OFFSET, state.lightCoords, 0xFFFFFFFF, 0, 0);
+            getFont().drawInBatch(text, -3.0F * number.length(), 0, 0xFFFFFFFF, false,
+                    stack.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
             stack.popPose();
         }
     }
 
-    private static void draw(String modelName, String texture, int light, PoseStack stack, SubmitNodeCollector collector) {
-        var model = VehicleModels.INSTANCE.get(modelName);
-        collector.submitCustomGeometry(stack,
-                RenderTypes.entityCutoutCull(Identifier.fromNamespaceAndPath("tc", "textures/ported/" + texture + ".png")),
-                (pose, buffer) -> model.render(pose, buffer, light, 0, 0));
+    private static void draw(String modelName, String texture, int light, PoseStack stack, MultiBufferSource buffers) {
+        VehicleModels.INSTANCE.get(modelName).render(stack,
+                buffers.getBuffer(RenderType.entityCutout(RollingStockRenderer.texture(texture))), light, 0, 0);
     }
 }

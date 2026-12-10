@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 6,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 7,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 8,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     }
   ],
   "result": {

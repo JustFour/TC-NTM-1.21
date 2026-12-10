@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -23,7 +23,7 @@ public record CouplingActionPayload(int entityId, int action) implements CustomP
     private static final double REACH_SQUARED = 64.0;
 
     public static final Type<CouplingActionPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "coupling_action"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "coupling_action"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CouplingActionPayload> CODEC =
             StreamCodec.composite(

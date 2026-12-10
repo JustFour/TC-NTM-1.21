@@ -6,9 +6,9 @@
     "XPX"
   ],
   "key": {
-    "X": "#c:dyes/blue",
-    "P": "minecraft:leather_chestplate",
-    "R": "#c:dyes/red"
+    "X": { "tag": "c:dyes/blue" },
+    "P": { "item": "minecraft:leather_chestplate" },
+    "R": { "tag": "c:dyes/red" }
   },
   "result": {
     "id": "tc:driver_jacket",

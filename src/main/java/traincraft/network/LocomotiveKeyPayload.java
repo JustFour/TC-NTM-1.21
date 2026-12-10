@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -15,7 +15,7 @@ public record LocomotiveKeyPayload(int entityId, int key, boolean held)
         implements CustomPacketPayload {
 
     public static final Type<LocomotiveKeyPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "loco_key"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "loco_key"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LocomotiveKeyPayload> CODEC =
             StreamCodec.composite(

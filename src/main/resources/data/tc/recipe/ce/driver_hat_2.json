@@ -4,23 +4,23 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:string"
+      "ingredient": { "item": "minecraft:string" }
     },
     {
       "slot": 1,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 2,
-      "ingredient": "minecraft:string"
+      "ingredient": { "item": "minecraft:string" }
     },
     {
       "slot": 3,
-      "ingredient": "minecraft:string"
+      "ingredient": { "item": "minecraft:string" }
     },
     {
       "slot": 5,
-      "ingredient": "minecraft:string"
+      "ingredient": { "item": "minecraft:string" }
     }
   ],
   "result": {

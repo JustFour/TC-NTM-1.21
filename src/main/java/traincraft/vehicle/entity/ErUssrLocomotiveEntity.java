@@ -64,6 +64,15 @@ public class ErUssrLocomotiveEntity extends SteamLocomotiveEntity {
     @Override
     protected Vec3 getPassengerAttachmentPoint(
             Entity passenger, EntityDimensions dimensions, float scale) {
-        return new Vec3(0.0, driverFeetOffset(passenger, 0.43), 0.0);
+        // on the driver's stool, on the right at the back of the cab looking ahead to the smokebox (model x = 15.3,
+        // z = -6 px; the cushion top is 15 px, and the seat point is 0.38 above what the rider sits on)
+        double side = Math.toRadians(getYRot());
+        return driverSeat(passenger, -0.21, 0.58).add(Math.cos(side) * -0.38, 0.0, Math.sin(side) * -0.38);
+    }
+
+    /** Wheels of 4.4 px radius (model px), with the rods worked from them. */
+    @Override
+    protected double wheelRadius() {
+        return 4.4 / 16.0;
     }
 }

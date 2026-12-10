@@ -3,13 +3,12 @@ package traincraft.track.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 import org.jspecify.annotations.Nullable;
@@ -399,23 +398,22 @@ public class TrackBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(ValueInput input) {
-        loadWithComponents(input);
+    public void handleUpdateTag(CompoundTag input, HolderLookup.Provider registries) {
+        loadWithComponents(input, registries);
         // The piece may have been re-planned or re-owned; the cached extent no longer stands.
         invalidateRenderBounds();
     }
 
     @Override
-    public void onDataPacket(Connection net, ValueInput input) {
-        loadWithComponents(input);
-        invalidateRenderBounds();
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
     }
 
     // ------------------------------------------------------------------ persistence
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         if (dropType != null) {
             output.putString("idDrop", dropType.name());
         }
@@ -458,30 +456,24 @@ public class TrackBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        dropType =
-                input.getString("idDrop")
-                        .map(
-                                name -> {
-                                    try {
-                                        return TrackType.valueOf(name);
-                                    } catch (IllegalArgumentException e) {
-                                        return null;
-                                    }
-                                })
-                        .orElse(null);
-        placedFacing = input.getIntOr("placedFacing", 0);
-        originY = input.getIntOr("originY", Integer.MIN_VALUE);
-        originX = input.getIntOr("originX", 0);
-        originZ = input.getIntOr("originZ", 0);
-        double r = input.getDoubleOr("r", 0.0);
-        double cx = input.getDoubleOr("cx", 0.0);
-        double cy = input.getDoubleOr("cy", 0.0);
-        double cz = input.getDoubleOr("cz", 0.0);
-        double slopeHeight = input.getDoubleOr("slopeHeight", 0.0);
-        double slopeLength = input.getDoubleOr("slopeLength", 0.0);
-        double slopeAngle = input.getDoubleOr("slopeAngle", 0.0);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        try {
+            dropType = TrackType.valueOf(input.getString("idDrop"));
+        } catch (IllegalArgumentException ignored) {
+            dropType = null;
+        }
+        placedFacing = input.getInt("placedFacing");
+        originY = input.contains("originY", Tag.TAG_ANY_NUMERIC) ? input.getInt("originY") : Integer.MIN_VALUE;
+        originX = input.getInt("originX");
+        originZ = input.getInt("originZ");
+        double r = input.getDouble("r");
+        double cx = input.getDouble("cx");
+        double cy = input.getDouble("cy");
+        double cz = input.getDouble("cz");
+        double slopeHeight = input.getDouble("slopeHeight");
+        double slopeLength = input.getDouble("slopeLength");
+        double slopeAngle = input.getDouble("slopeAngle");
         geometry =
                 new TrackGeometry(
                         r != 0 || cx != 0 || cz != 0
@@ -491,18 +483,18 @@ public class TrackBlockEntity extends BlockEntity {
                                 ? new TrackGeometry.Slope(slopeHeight, slopeLength, slopeAngle)
                                 : null);
         invalidateRenderBounds();
-        facingMeta = input.getByteOr("Orientation", (byte) 0);
-        type = input.getString("type").orElse(type);
+        facingMeta = input.getByte("Orientation");
+        type = input.contains("type", Tag.TAG_STRING) ? input.getString("type") : type;
         trackType = TrackType.byLabel(type);
-        isLinkedToRail = input.getBooleanOr("isLinkedToRail", false);
-        linkedX = input.getIntOr("linkedX", 0);
-        linkedY = input.getIntOr("linkedY", 0);
-        linkedZ = input.getIntOr("linkedZ", 0);
-        hasModel = input.getBooleanOr("hasModel", true);
-        switchActive = input.getBooleanOr("switchActive", false);
-        canTypeBeModifiedBySwitch = input.getBooleanOr("canTypeBeModifiedBySwitch", false);
-        previousRedstoneState = input.getBooleanOr("previousRedstoneState", false);
-        manualOverride = input.getBooleanOr("manualOverride", false);
-        hasRotated = input.getBooleanOr("hasRotated", false);
+        isLinkedToRail = input.getBoolean("isLinkedToRail");
+        linkedX = input.getInt("linkedX");
+        linkedY = input.getInt("linkedY");
+        linkedZ = input.getInt("linkedZ");
+        hasModel = !input.contains("hasModel", Tag.TAG_ANY_NUMERIC) || input.getBoolean("hasModel");
+        switchActive = input.getBoolean("switchActive");
+        canTypeBeModifiedBySwitch = input.getBoolean("canTypeBeModifiedBySwitch");
+        previousRedstoneState = input.getBoolean("previousRedstoneState");
+        manualOverride = input.getBoolean("manualOverride");
+        hasRotated = input.getBoolean("hasRotated");
     }
 }

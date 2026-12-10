@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -93,15 +92,11 @@ public class TrackOccupancyBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(
-            BlockState state,
-            net.minecraft.server.level.ServerLevel level,
-            BlockPos pos,
-            boolean movedByPiston) {
-        // Whatever removed this block was not a player -- an explosion, a command, a piston. The
-        // block entity has already gone, so the owner is found through a neighbour instead.
-        TrackBreaker.dismantleFromNeighbour(level, pos, true);
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean movedByPiston) {
+        super.onRemove(state, level, pos, replacement, movedByPiston);
+        if (!state.is(replacement.getBlock()) && level instanceof ServerLevel server) {
+            TrackBreaker.dismantleFromNeighbour(server, pos, true);
+        }
     }
 
     @Override
@@ -127,9 +122,9 @@ public class TrackOccupancyBlock extends Block implements EntityBlock {
             Level level,
             BlockPos pos,
             Block block,
-            @Nullable Orientation orientation,
+            BlockPos neighborPos,
             boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
+        super.neighborChanged(state, level, pos, block, neighborPos, movedByPiston);
         // The state test is not belt and braces: 26.2 batches neighbour updates and can deliver one
         // for a block the dismantle has already cleared, which would then look unsupported and
         // start a second dismantle. Vanilla's own rail guards the same way.

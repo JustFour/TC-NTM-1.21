@@ -4,22 +4,22 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:steel_cab",
+      "ingredient": { "item": "tc:steel_cab" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 2
     },
     {
       "slot": 6,
-      "ingredient": "tc:loco_diesel_emdf7",
+      "ingredient": { "item": "tc:loco_diesel_emdf7" },
       "count": 1
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:yellow_dye"
+      "ingredient": { "item": "minecraft:yellow_dye" }
     }
   ],
   "result": {

@@ -26,7 +26,7 @@ public abstract class PassengerEntity extends RollingStockEntity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (yieldsToPaintbrush(player, player.getItemInHand(hand))) {
             return InteractionResult.PASS;
         }
@@ -61,7 +61,6 @@ public abstract class PassengerEntity extends RollingStockEntity {
         return Component.literal(spec().displayName());
     }
 
-    @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (canBeDestroyedByPlayer(source)) {
             return true;
@@ -76,7 +75,7 @@ public abstract class PassengerEntity extends RollingStockEntity {
             discard();
             announceRemoval(source);
             if (source.getEntity() instanceof Player player && !player.getAbilities().instabuild) {
-                spawnAtLocation(level, dropStack());
+                spawnAtLocation(dropStack());
             }
         }
         return true;

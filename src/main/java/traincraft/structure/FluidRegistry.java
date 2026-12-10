@@ -42,9 +42,9 @@ public final class FluidRegistry {
         holders[0] = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(properties.get()));
         holders[1] = FLUIDS.register("flowing_" + name, () -> new BaseFlowingFluid.Flowing(properties.get()));
         blocks[0] = BlockRegistry.BLOCKS.registerBlock(name, blockProperties -> new LiquidBlock(holders[0].get(), blockProperties),
-                () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().strength(100.0F).liquid().noLootTable());
+                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollission().strength(100.0F).liquid().noLootTable());
         buckets[0] = ItemRegistry.ITEMS.register(name + "_bucket", id -> new BucketItem(holders[0].get(),
-                new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id))));
+                new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
         return new Entry(type, holders[0], holders[1], blocks[0], buckets[0]);
     }
 

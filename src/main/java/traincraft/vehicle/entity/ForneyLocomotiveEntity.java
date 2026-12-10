@@ -67,7 +67,7 @@ public class ForneyLocomotiveEntity extends SteamLocomotiveEntity {
     @Override
     protected float performanceMultiplier() {
         return getFirstPassenger() instanceof net.minecraft.world.entity.player.Player player
-                        && BOOSTED_DRIVERS.contains(player.getGameProfile().name())
+                        && BOOSTED_DRIVERS.contains(player.getGameProfile().getName())
                 ? 3.0F
                 : 1.0F;
     }

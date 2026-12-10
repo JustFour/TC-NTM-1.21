@@ -6,11 +6,11 @@
     "OPO"
   ],
   "key": {
-    "G": "minecraft:gold_ingot",
-    "P": "minecraft:piston",
-    "D": "minecraft:diamond",
-    "L": "minecraft:glowstone",
-    "O": "minecraft:obsidian"
+    "G": { "tag": "c:plates/steel" },
+    "P": { "item": "hbm:motor" },
+    "D": { "tag": "c:plates/steel" },
+    "L": { "item": "hbm:circuit_advanced" },
+    "O": { "tag": "c:plates/steel" }
   },
   "result": {
     "id": "tc:assembly_table_iii",

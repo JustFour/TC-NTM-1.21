@@ -4,11 +4,11 @@
   "inputs": [
     {
       "slot": 4,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:flint"
+      "ingredient": { "item": "minecraft:flint" }
     }
   ],
   "result": {

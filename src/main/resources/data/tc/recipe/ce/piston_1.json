@@ -2,17 +2,8 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 0,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 3,
-      "ingredient": "minecraft:stick"
-    }
+    { "slot": 1, "ingredient": { "tag": "c:ingots/steel" } },
+    { "slot": 4, "ingredient": { "tag": "c:bolts/steel" } }
   ],
-  "result": {
-    "id": "tc:piston",
-    "count": 3
-  }
+  "result": { "id": "tc:piston", "count": 3 }
 }

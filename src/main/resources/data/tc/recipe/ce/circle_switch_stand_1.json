@@ -6,10 +6,10 @@
     "IW"
   ],
   "key": {
-    "R": "#c:dyes/red",
-    "S": "minecraft:stick",
-    "I": "minecraft:iron_ingot",
-    "W": "#minecraft:planks"
+    "R": { "tag": "c:dyes/red" },
+    "S": { "item": "minecraft:stick" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "W": { "tag": "minecraft:planks" }
   },
   "result": {
     "id": "tc:circle_switch_stand",

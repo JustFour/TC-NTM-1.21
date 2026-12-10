@@ -20,7 +20,7 @@ public class WorkCartMenu extends FreightMenu {
                 new Slot(cart, WorkCartEntity.FUEL_SLOT, 56, 53) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        return stack.getBurnTime(null, playerInventory.player.level().fuelValues()) > 0;
+                        return stack.getBurnTime(null) > 0;
                     }
                 });
         addSlot(new FurnaceResultSlot(playerInventory.player, cart, WorkCartEntity.OUTPUT_SLOT, 116, 35));

@@ -4,27 +4,27 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:bogie",
+      "ingredient": { "item": "tc:bogie" },
       "count": 3
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 3
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 2
     },
     {
       "slot": 8,
-      "ingredient": "#minecraft:coals",
+      "ingredient": { "tag": "minecraft:coals" },
       "count": 2
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:black_dye"
+      "ingredient": { "item": "minecraft:black_dye" }
     }
   ],
   "result": {

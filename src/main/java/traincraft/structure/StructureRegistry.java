@@ -45,9 +45,9 @@ public final class StructureRegistry {
     }
 
     private static <B extends Block> DeferredBlock<B> block(String name, java.util.function.Function<BlockBehaviour.Properties, B> factory, Supplier<BlockBehaviour.Properties> properties) {
-        DeferredBlock<B> block = BlockRegistry.BLOCKS.registerBlock(name, factory, properties);
+        DeferredBlock<B> block = BlockRegistry.BLOCKS.registerBlock(name, factory, properties.get());
         BLOCKS.put(name, block);
-        ITEMS.put(name, ItemRegistry.ITEMS.register(name, id -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id)))));
+        ITEMS.put(name, ItemRegistry.ITEMS.register(name, id -> new BlockItem(block.get(), new Item.Properties())));
         return block;
     }
 
@@ -72,8 +72,15 @@ public final class StructureRegistry {
     public static final DeferredBlock<SwitchStandBlock> OWO_SWITCH_STAND = model("owo_switch_stand", properties -> new SwitchStandBlock(properties).shaped(2, 0, 2, 14, 16, 14), () -> metal(2.0F));
     public static final DeferredBlock<SwitchStandBlock> CIRCLE_SWITCH_STAND = model("circle_switch_stand", properties -> new SwitchStandBlock(properties).shaped(2, 0, 2, 14, 16, 14), () -> stone(2.0F).noOcclusion());
     public static final DeferredBlock<SwitchStandBlock> OWO_YARD_SWITCH_STAND = model("owo_yard_switch_stand", properties -> new SwitchStandBlock(properties).shaped(2, 0, 2, 14, 16, 14), () -> stone(4.0F).noOcclusion());
-    public static final DeferredBlock<SwitchStandBlock> OVERHEAD_WIRE = model("overhead_wire", properties -> new SwitchStandBlock(properties).shaped(0, 0, 0, 16, 16, 16), () -> metal(2.0F));
-    public static final DeferredBlock<StructureBlock> OVERHEAD_WIRE_DOUBLE = model("overhead_wire_double", properties -> new StructureBlock(properties), () -> metal(2.0F));
+    public static final DeferredBlock<traincraft.ntm.OverheadWireBlock> OVERHEAD_WIRE = model("overhead_wire", properties -> new traincraft.ntm.OverheadWireBlock(properties).shaped(0, 0, 0, 16, 16, 16), () -> metal(2.0F));
+    public static final DeferredBlock<traincraft.ntm.OverheadWireBlock> OVERHEAD_WIRE_DOUBLE = model("overhead_wire_double", properties -> new traincraft.ntm.OverheadWireBlock(properties), () -> metal(2.0F));
+    /** Invisible upper cells of a mast's pole: no item, no drops, see MastPoleBlock. */
+    public static final DeferredBlock<traincraft.ntm.MastPoleBlock> MAST_POLE = BlockRegistry.BLOCKS.registerBlock("mast_pole",
+            traincraft.ntm.MastPoleBlock::new, metal(2.0F).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+    /** Invisible light a locomotive's headlight throws on the line ahead; see Headlights. */
+    public static final DeferredBlock<HeadlightGlowBlock> HEADLIGHT_GLOW = BlockRegistry.BLOCKS.registerBlock("headlight_glow", HeadlightGlowBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().noOcclusion().strength(-1.0F, 3600000.0F)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(state -> state.getValue(HeadlightGlowBlock.LEVEL)));
     public static final DeferredBlock<SignalBlock> SPANISH_SIGNAL = model("spanish_signal", properties -> new SignalBlock(properties).shaped(3, 0, 3, 13, 32, 13), () -> stone(1.0F).noOcclusion().lightLevel(state -> 3));
     public static final DeferredBlock<SignalBlock> K_SIGNAL = model("k_signal", properties -> new SignalBlock(properties).shaped(3, 0, 3, 13, 32, 13), () -> stone(1.0F).noOcclusion().lightLevel(state -> 3));
     public static final DeferredBlock<StructureBlock> METRO_MADRID_POLE = model("metro_madrid_pole", properties -> new StructureBlock(properties), () -> metal(2.0F));
@@ -100,18 +107,27 @@ public final class StructureRegistry {
     public static final DeferredBlock<StairBlock> ASPHALT_STAIRS = block("asphalt_stairs", properties -> new StairBlock(ASPHALT.get().defaultBlockState(), properties), () -> stone(2.0F).explosionResistance(10.0F));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StructureBlockEntity>> STRUCTURE =
-            BlockEntityRegistry.TYPES.register("structure", () -> new BlockEntityType<>(StructureBlockEntity::new, Set.of(
+            BlockEntityRegistry.TYPES.register("structure", () -> BlockEntityType.Builder.of(StructureBlockEntity::new,
                     SIGNAL.get(), STOPPER.get(), EMBEDDED_STOPPER.get(), AMERICAN_STOPPER.get(), LANTERN.get(), SWITCH_STAND.get(), WIG_WAG.get(),
                     BRIDGE_PILLAR.get(), MILW_SWITCH_STAND.get(), AUTO_SWITCH_STAND.get(), OWO_SWITCH_STAND.get(), CIRCLE_SWITCH_STAND.get(),
-                    OWO_YARD_SWITCH_STAND.get(), OVERHEAD_WIRE.get(), OVERHEAD_WIRE_DOUBLE.get(), SPANISH_SIGNAL.get(), K_SIGNAL.get(),
-                    METRO_MADRID_POLE.get(), SPEED_SIGN.get())));
+                    OWO_YARD_SWITCH_STAND.get(), SPANISH_SIGNAL.get(), K_SIGNAL.get(),
+                    METRO_MADRID_POLE.get(), SPEED_SIGN.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> GENERATOR =
-            BlockEntityRegistry.TYPES.register("generator", () -> new BlockEntityType<>(
+            BlockEntityRegistry.TYPES.register("generator", () -> BlockEntityType.Builder.of(
                     (pos, state) -> state.getBlock() == DIESEL_GENERATOR.get() ? new DieselGeneratorBlockEntity(pos, state)
                             : new GeneratorBlockEntity(state.getBlock() == WIND_MILL.get() ? GeneratorBlockEntity.Kind.WIND_MILL : GeneratorBlockEntity.Kind.WATER_WHEEL, pos, state),
-                    Set.of(WATER_WHEEL.get(), WIND_MILL.get(), DIESEL_GENERATOR.get())));
+                    WATER_WHEEL.get(), WIND_MILL.get(), DIESEL_GENERATOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ContainerBlockEntity>> CONTAINER =
-            BlockEntityRegistry.TYPES.register("container", () -> new BlockEntityType<>(ContainerBlockEntity::new, Set.of(FORTY_FOOT_CONTAINER.get())));
+            BlockEntityRegistry.TYPES.register("container", () -> BlockEntityType.Builder.of(ContainerBlockEntity::new, FORTY_FOOT_CONTAINER.get()).build(null));
+
+    /** NTM fluid loading station, under the track; see {@link traincraft.ntm.LoadingStationBlockEntity}. */
+    public static final DeferredBlock<traincraft.ntm.LoadingStationBlock> LOADING_STATION = block("loading_station", traincraft.ntm.LoadingStationBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<traincraft.ntm.LoadingStationBlockEntity>> LOADING_STATION_TYPE =
+            BlockEntityRegistry.TYPES.register("loading_station", () -> BlockEntityType.Builder.of(traincraft.ntm.LoadingStationBlockEntity::new, LOADING_STATION.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<traincraft.ntm.OverheadWireBlockEntity>> OVERHEAD_WIRE_TYPE =
+            BlockEntityRegistry.TYPES.register("overhead_wire", () -> BlockEntityType.Builder.of(traincraft.ntm.OverheadWireBlockEntity::new,
+                    OVERHEAD_WIRE.get(), OVERHEAD_WIRE_DOUBLE.get()).build(null));
 
     public static final DeferredHolder<MenuType<?>, MenuType<DieselGeneratorMenu>> DIESEL_GENERATOR_MENU =
             MenuRegistry.TYPES.register("diesel_generator", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
@@ -123,7 +139,7 @@ public final class StructureRegistry {
                     }));
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR.get(), (generator, side) -> generator.handler());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GENERATOR.get(), (generator, side) -> generator.handler());
     }
 
     public static Block block(String name) {

@@ -1,6 +1,7 @@
 package traincraft.vehicle.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.chat.Component;
@@ -8,12 +9,10 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -28,14 +27,12 @@ import net.minecraft.world.level.block.DetectorRailBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import org.jspecify.annotations.Nullable;
 
@@ -115,9 +112,9 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     }
 
     @Override
-    protected AABB makeBoundingBox(Vec3 position) {
+    protected AABB makeBoundingBox() {
         // CE's position includes yOffset; its collision box starts at position.y - yOffset.
-        return super.makeBoundingBox(position.add(0.0, -Y_OFFSET, 0.0));
+        return super.makeBoundingBox().move(0.0, -Y_OFFSET, 0.0);
     }
 
     private final StockCollision collisions = new StockCollision();
@@ -134,6 +131,12 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
             SynchedEntityData.defineId(RollingStockEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> ENGINE_NUMBER =
             SynchedEntityData.defineId(RollingStockEntity.class, EntityDataSerializers.STRING);
+    /**
+     * The body's angle as the server has it. The movement packets carry it in 256ths of a turn, every
+     * third tick, and on a curve those 1.4° steps come out as a body that turns in fits and starts.
+     */
+    private static final EntityDataAccessor<Float> EXACT_YAW =
+            SynchedEntityData.defineId(RollingStockEntity.class, EntityDataSerializers.FLOAT);
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -141,6 +144,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         builder.define(LOCKED, false);
         builder.define(OWNER, "");
         builder.define(ENGINE_NUMBER, "");
+        builder.define(EXACT_YAW, Float.NaN);
         builder.define(COLOUR, defaultColour());
         builder.define(COUPLING_ARMED, false);
         builder.define(COUPLED_FRONT, -1);
@@ -192,7 +196,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
 
     /** True when this player may work this piece of stock: unlocked, or theirs. */
     public boolean mayControl(Player player) {
-        return access().mayControl(player.getGameProfile().name());
+        return access().mayControl(player.getGameProfile().getName());
     }
 
     /** CE's wrench/admin-book click: the owner or an operator toggles the persistent lock. */
@@ -200,9 +204,9 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         if (!(stack.getItem() instanceof WrenchItem || stack.getItem() instanceof AdminBookItem)) {
             return false;
         }
-        boolean operator = player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        boolean operator = player.hasPermissions(2);
         if (!getOwner().isEmpty()
-                && !access().isOwner(player.getGameProfile().name())
+                && !access().isOwner(player.getGameProfile().getName())
                 && !operator) {
             player.sendSystemMessage(Component.literal("You are not the owner!"));
             return true;
@@ -255,7 +259,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
 
     /** CE's dye paint: the matching dye sets the livery, any other lists the choices. */
     protected boolean paint(Player player, ItemStack stack) {
-        var dye = stack.get(net.minecraft.core.component.DataComponents.DYE);
+        var dye = stack.getItem() instanceof net.minecraft.world.item.DyeItem dyeItem ? dyeItem.getDyeColor() : null;
         if (dye == null || spec().colours().isEmpty()) {
             return false;
         }
@@ -299,7 +303,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     }
 
     protected boolean refusesLocked(Player player, net.minecraft.world.item.ItemStack held) {
-        if (!isLocked() || access().isOwner(player.getGameProfile().name())) {
+        if (!isLocked() || access().isOwner(player.getGameProfile().getName())) {
             return false;
         }
         if (!canBeRiddenWhileLocked()
@@ -510,7 +514,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     }
 
     public float getLinkageDistance(RollingStockEntity other) {
-        return optimalDistance(other) + 2.4F;
+        return (float) traincraft.vehicle.StockScale.len(optimalDistance(other)) + 2.4F;
     }
 
     /** Half the gap this piece of stock keeps to whatever it is coupled to. */
@@ -756,7 +760,11 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
                 player.sendSystemMessage(message);
             }
         }
+        onWrecked();
     }
+
+    /** Called once when the stock is thrown off the rails; a tank car loses its cargo here. */
+    protected void onWrecked() {}
 
     /** Both contacts participate, including the bogie which is no longer a world entity. */
     private void pushNeighbours() {
@@ -897,11 +905,66 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
      * <p>Three steps, matching the type's {@code updateInterval}. Any more and the drawn position
      * lags the real one; any fewer and there is a gap at the end of each interval.
      */
-    private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
+
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYaw, lerpPitch;
 
     @Override
-    public InterpolationHandler getInterpolation() {
-        return interpolation;
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        float exact = entityData.get(EXACT_YAW);
+        lerpYaw = Float.isNaN(exact) ? yaw : exact;
+        lerpPitch = pitch;
+        lerpSteps = Math.max(1, steps);
+    }
+
+    // A movement packet that carries no angle (or no position) takes these as the target for what it
+    // leaves out. Entity's own answer is where the body is now, half way through the turn, and every such
+    // packet then stopped the turn where it stood: stock came off a slope still pitched over.
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return lerpSteps > 0 ? lerpPitch : getXRot();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return lerpSteps > 0 ? lerpYaw : getYRot();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (key.equals(EXACT_YAW) && level().isClientSide()) {
+            float exact = entityData.get(EXACT_YAW);
+            if (Float.isNaN(exact)) return;
+            if (lerpSteps == 0) {
+                // Turned on the spot, with no movement packet to carry it.
+                lerpX = getX();
+                lerpY = getY();
+                lerpZ = getZ();
+                lerpPitch = getXRot();
+                lerpSteps = 3;
+            }
+            lerpYaw = exact;
+        }
     }
 
     private final WheelAnimation wheelAnimation = new WheelAnimation();
@@ -909,6 +972,14 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     /** CE's DataWatcher 22: how many inventory slots hold something, for the models whose load shows. */
     public int filledSlots() {
         return 0;
+    }
+
+    /**
+     * The tread radius of the model's wheels in blocks, before the stock scale, for models whose wheels and rods
+     * should roll true to the distance travelled. 0 keeps the old fixed rate the ported models were made for.
+     */
+    protected double wheelRadius() {
+        return 0.0;
     }
 
     public float wheelAngle(float partialTicks) {
@@ -933,7 +1004,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
             }
         }
         // Seed the previous pose too, so the first frame cannot interpolate from the old angle.
-        snapTo(getX(), getY(), getZ(), getYRot(), getXRot());
+        moveTo(getX(), getY(), getZ(), getYRot(), getXRot());
     }
 
     @Override
@@ -942,8 +1013,19 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         // Server side this does nothing -- nothing ever starts an interpolation there -- so it
         // sits above the split rather than inside the client branch, next to the super call it
         // belongs with.
-        interpolation.interpolate();
-        wheelAnimation.tick(xo != getX() ? xo - getX() : zo - getZ());
+        if (lerpSteps > 0) {
+            lerpPositionAndRotationStep(lerpSteps--, lerpX, lerpY, lerpZ, lerpYaw, lerpPitch);
+        }
+        double wheelRadius = wheelRadius();
+        if (wheelRadius > 0.0) {
+            // roll true: the distance along the model's +x over the tread radius (rolling to +x turns them clockwise
+            // seen from +z, a negative turn about the model's z)
+            double heading2 = Math.toRadians(getYRot());
+            double along = (getX() - xo) * Math.sin(heading2) - (getZ() - zo) * Math.cos(heading2);
+            wheelAnimation.roll(-along / (wheelRadius * traincraft.vehicle.StockScale.SCALE));
+        } else {
+            wheelAnimation.tick(xo != getX() ? xo - getX() : zo - getZ());
+        }
         double heading = Math.toRadians(getYRot());
         for (VehiclePart part : parts) {
             part.setPos(getX() + Math.sin(heading) * part.offset(), getY() + bounds.bottom(), getZ() - Math.cos(heading) * part.offset());
@@ -1013,6 +1095,10 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         StockContacts.enlist(this);
         if (getHurtTime() > 0) {
             setHurtTime(getHurtTime() - 1);
+        }
+        if (!(Math.abs(Mth.wrapDegrees(getYRot() - entityData.get(EXACT_YAW))) < 0.01F)) {
+            // Not for rounding noise: every change sends the stock's movement again that tick.
+            entityData.set(EXACT_YAW, getYRot());
         }
         if (getDamage() > 0.0F) {
             setDamage(getDamage() - 1.0F);
@@ -1157,7 +1243,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         // Upstream reads the raw metadata and calls anything above two powered, which takes in every
         // sloped golden rail whether it is switched on or not. Kept, quirk and all.
         boolean powered =
-                poweredRail && (shape.isSlope() || state.getValue(PoweredRailBlock.POWERED));
+                poweredRail && (shape.isAscending() || state.getValue(PoweredRailBlock.POWERED));
 
         if (state.is(Blocks.DETECTOR_RAIL) && !state.getValue(DetectorRailBlock.POWERED)) {
             // 26.2's detector rail only looks for minecarts, so nothing of ours would ever set it.
@@ -1213,7 +1299,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
                     .getPlayerList()
                     .broadcastSystemMessage(
                             Component.literal(
-                                    driver.getGameProfile().name()
+                                    driver.getGameProfile().getName()
                                             + " derailed "
                                             + getOwner()
                                             + "'s locomotive"),
@@ -1436,25 +1522,25 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     // --- Persistence ------------------------------------------------------------------------
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        setLocked(input.getBooleanOr("locked", false));
-        setOwner(input.getString("trainOwner").orElse(""));
+    protected void readAdditionalSaveData(CompoundTag input) {
+        setLocked(input.getBoolean("locked"));
+        setOwner(input.getString("trainOwner"));
         if (supportsEngineNumber()) {
-            setEngineNumber(input.getString("engineNumber").orElse(""));
+            setEngineNumber(input.getString("engineNumber"));
         }
-        uniqueID = input.getIntOr("uniqueID", -1);
-        link1 = input.getDoubleOr("Link1", 0.0);
-        link2 = input.getDoubleOr("Link2", 0.0);
-        setArmed(input.getBooleanOr("Coupling", false));
-        String colour = input.getStringOr("trainColor", defaultColour());
+        uniqueID = (input.contains("uniqueID", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? input.getInt("uniqueID") : -1);
+        link1 = input.getDouble("Link1");
+        link2 = input.getDouble("Link2");
+        setArmed(input.getBoolean("Coupling"));
+        String colour = (input.contains("trainColor", net.minecraft.nbt.Tag.TAG_STRING) ? input.getString("trainColor") : defaultColour());
         entityData.set(COLOUR, spec().colours().contains(colour) ? colour : defaultColour());
-        wrecked = input.getBooleanOr("wrecked", false);
+        wrecked = input.getBoolean("wrecked");
         cartLinked1 = null;
         cartLinked2 = null;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         output.putBoolean("locked", isLocked());
         output.putString("trainOwner", getOwner());
         if (supportsEngineNumber()) {
@@ -1482,6 +1568,10 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
      * subclass's, because upstream only removes a passenger car here.
      */
     @Override
+    public boolean hurt(DamageSource source, float damage) {
+        return level() instanceof ServerLevel server && hurtServer(server, source, damage);
+    }
+
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (isRemoved()) {
             return true;
@@ -1501,7 +1591,7 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         if (TraincraftConfig.WAGON_REMOVAL_NOTICES.get()
                 && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer operator
                 && operator.getAbilities().instabuild
-                && operator.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
+                && operator.hasPermissions(2)) {
             operator.sendSystemMessage(Component.literal("Operator removed train owned by " + getOwner()));
         }
     }
@@ -1537,12 +1627,12 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
         if (!(source.getEntity() instanceof Player player)) {
             return !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE);
         }
-        if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+        if (player.hasPermissions(2)
                 && player.getMainHandItem().is(TraincraftItems.item("composite_wrench"))) {
             player.sendSystemMessage(Component.literal("Removing the train using OP permission"));
             return false;
         }
-        if (!player.getGameProfile().name().equalsIgnoreCase(getOwner())) {
+        if (!player.getGameProfile().getName().equalsIgnoreCase(getOwner())) {
             player.sendSystemMessage(Component.literal("You are not the owner!"));
             return true;
         }
@@ -1569,22 +1659,22 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     }
 
     /** The fluid this piece of stock carries, for the admin book's log; null for dry stock. */
-    public @Nullable ResourceHandler<FluidResource> tank() {
+    public @Nullable IFluidHandler tank() {
         return null;
     }
 
     @Override
-    public boolean canBeCollidedWith(net.minecraft.world.entity.Entity other) {
-        // Rail vehicles exchange impulses; a solid entity box would stop them before contact.
-        return !(other instanceof RollingStockEntity)
-                && !(other instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart)
-                && (other == null || !isPassengerOfSameVehicle(other));
+    public boolean canBeCollidedWith() {
+        return !isRemoved();
     }
 
     @Override
     public boolean canCollideWith(Entity other) {
+        // Stock meets stock through StockContacts only; that includes the hitbox parts of a body,
+        // its own among them, which would otherwise stop it dead once a part lay just ahead.
         return !(other instanceof RollingStockEntity)
-                && !(other instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart)
+                && !(other instanceof VehiclePart part && part.getParent() instanceof RollingStockEntity)
+                && !(other instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)
                 && super.canCollideWith(other);
     }
 
@@ -1592,6 +1682,13 @@ public abstract class RollingStockEntity extends VehicleEntity implements TrackM
     protected Vec3 getPassengerAttachmentPoint(
             Entity entity, EntityDimensions dimensions, float scale) {
         return new Vec3(0.0, dimensions.height() * 0.5, 0.0);
+    }
+
+    /** Seats grow with the stock (see {@link traincraft.vehicle.StockScale}). */
+    @Override
+    public Vec3 getPassengerRidingPosition(Entity passenger) {
+        Vec3 base = super.getPassengerRidingPosition(passenger);
+        return position().add(traincraft.vehicle.StockScale.offset(base.subtract(position())));
     }
 
     @Override

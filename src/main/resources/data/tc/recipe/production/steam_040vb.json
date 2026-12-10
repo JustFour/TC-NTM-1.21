@@ -4,32 +4,32 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 4
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:wooden_frame",
+      "ingredient": { "item": "tc:wooden_frame" },
       "count": 1
     },
     {
       "slot": 4,
-      "ingredient": "tc:iron_chimney",
+      "ingredient": { "item": "tc:iron_chimney" },
       "count": 1
     },
     {
       "slot": 6,
-      "ingredient": "tc:boiler",
+      "ingredient": { "item": "tc:boiler" },
       "count": 1
     },
     {
       "slot": 7,
-      "ingredient": "tc:firebox",
+      "ingredient": { "item": "tc:firebox" },
       "count": 1
     }
   ],

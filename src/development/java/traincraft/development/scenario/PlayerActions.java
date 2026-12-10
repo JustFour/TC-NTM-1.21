@@ -3,7 +3,7 @@ package traincraft.development.scenario;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +46,7 @@ public final class PlayerActions {
 
     /** Puts an item in the player's hand, as a creative-mode pick would. */
     public static boolean hold(ServerPlayer player, String itemId, int count) {
-        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId)).orElse(null);
+        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(itemId)).orElse(null);
         if (item == null) {
             Traincraft.LOGGER.error("hold: no such item {}", itemId);
             return false;
@@ -73,7 +73,7 @@ public final class PlayerActions {
             return false;
         }
         Vec3 centre = Vec3.atCenterOf(pos);
-        player.snapTo(centre.x + 1.5, pos.getY() + 1, centre.z, yaw, 0.0F);
+        player.moveTo(centre.x + 1.5, pos.getY() + 1, centre.z, yaw, 0.0F);
 
         Vec3 hit = centre.add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
         BlockHitResult hitResult = new BlockHitResult(hit, face, pos, false);
@@ -104,7 +104,7 @@ public final class PlayerActions {
     /** Right-clicks an entity: mounting a locomotive, or opening its menu while crouching. */
     public static boolean interactWith(ServerPlayer player, Entity entity, boolean crouching) {
         player.setShiftKeyDown(crouching);
-        var result = player.interactOn(entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        var result = player.interactOn(entity, InteractionHand.MAIN_HAND);
         player.setShiftKeyDown(false);
         Traincraft.LOGGER.info(
                 "interact with {} crouching={} -> {}",

@@ -10,16 +10,16 @@ import java.util.regex.Pattern;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import traincraft.Traincraft;
@@ -30,15 +30,15 @@ import traincraft.vehicle.item.RollingStockItem;
 /** Community Edition's {@code GuiRecipeBook}: the guide, then every train workbench and assembly table recipe. */
 public class RecipeBookScreen extends Screen {
 
-    private static final Identifier COVER = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookcover.png");
-    private static final Identifier LEFT = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookleft.png");
-    private static final Identifier RIGHT = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookright.png");
-    private static final Identifier SEARCH = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/searchbar.png");
-    private static final Identifier WORKBENCH = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/crafting_table.png");
-    private static final Identifier[] TIERS = {
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tieri_ironage.png"),
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tierii_steelage.png"),
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tieriii_advancedage.png")};
+    private static final ResourceLocation COVER = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookcover.png");
+    private static final ResourceLocation LEFT = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookleft.png");
+    private static final ResourceLocation RIGHT = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/bookright.png");
+    private static final ResourceLocation SEARCH = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/book/searchbar.png");
+    private static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/crafting_table.png");
+    private static final ResourceLocation[] TIERS = {
+            ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tieri_ironage.png"),
+            ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tierii_steelage.png"),
+            ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/gui_tieriii_advancedage.png")};
     private static final int BOOK_WIDTH = 206;
     private static final int BOOK_HEIGHT = 200;
     private static final int BLACK = 0xFF000000;
@@ -169,12 +169,12 @@ public class RecipeBookScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (event.isEscape() && !searchBar.getValue().isEmpty()) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == InputConstants.KEY_ESCAPE && !searchBar.getValue().isEmpty()) {
             searchBar.setValue("");
             return true;
         }
-        if (event.isConfirmation() && !searchBar.getValue().isEmpty()) {
+        if (CommonInputs.selected(keyCode) && !searchBar.getValue().isEmpty()) {
             Matcher matcher = JUMP.matcher(searchBar.getValue());
             if (matcher.find()) {
                 turnTo(Integer.parseInt(matcher.group(1)) - 1);
@@ -184,36 +184,46 @@ public class RecipeBookScreen extends Screen {
             }
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (page == 0 && event.x() >= width / 2 - 8 && event.x() < width / 2 + 32 && event.y() >= height / 2 + 98 && event.y() < height / 2 + 118) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (page == 0 && mouseX >= width / 2 - 8 && mouseX < width / 2 + 32 && mouseY >= height / 2 + 98 && mouseY < height / 2 + 118) {
             turnTo(1);
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.renderBackground(graphics, mouseX, mouseY, partial);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         int left = width / 2;
         int top = height / 2 - BOOK_HEIGHT / 2;
         if (page > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, RIGHT, left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT + 20, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SEARCH, left, top - 12, 0, 0, 192, 13, 256, 256);
+            graphics.blit(RIGHT, left, top, 0, 0, BOOK_WIDTH, BOOK_HEIGHT + 20, 256, 256);
+            graphics.blit(SEARCH, left, top - 12, 0, 0, 192, 13, 256, 256);
             left -= BOOK_WIDTH;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, LEFT, left, top, 256 - BOOK_WIDTH, 0, BOOK_WIDTH, BOOK_HEIGHT, 256, 256);
+            graphics.blit(LEFT, left, top, 256 - BOOK_WIDTH, 0, BOOK_WIDTH, BOOK_HEIGHT, 256, 256);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, COVER, left - 55, top - 15, 0, 0, 256, 256, 256, 256);
+            graphics.blit(COVER, left - 55, top - 15, 0, 0, 256, 256, 256, 256);
         }
+        RenderSystem.disableBlend();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.render(graphics, mouseX, mouseY, partial);
+        int left = width / 2 - (page > 0 ? BOOK_WIDTH : 0);
+        int top = height / 2 - BOOK_HEIGHT / 2;
         String indicator = Component.translatable("book.pageIndicator", page + 1, totalPages).getString();
         int indicatorWidth = font.width(indicator);
         if (page > 0) {
-            graphics.text(font, indicator, left - indicatorWidth + BOOK_WIDTH - 44, top + 7, BLACK, false);
+            graphics.drawString(font, indicator, left - indicatorWidth + BOOK_WIDTH - 44, top + 7, BLACK, false);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partial);
         if (page < spreads) {
             drawGuide(graphics, GUIDE.get(page * 2), left + 36, left, top);
             drawGuide(graphics, GUIDE.get(page * 2 + 1), left + 250, left + 210, top);
@@ -228,16 +238,16 @@ public class RecipeBookScreen extends Screen {
         }
     }
 
-    private void drawGuide(GuiGraphicsExtractor graphics, GuidePage guidePage, int textX, int itemsX, int top) {
-        graphics.textWithWordWrap(font, Component.literal(guidePage.text()), textX, top + 32, 140, BLACK, false);
+    private void drawGuide(GuiGraphics graphics, GuidePage guidePage, int textX, int itemsX, int top) {
+        graphics.drawWordWrap(font, Component.literal(guidePage.text()), textX, top + 32, 140, BLACK);
         for (List<Object> item : guidePage.items()) {
-            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse((String) item.get(0))));
-            graphics.item(stack, itemsX + ((Number) item.get(1)).intValue(), top + ((Number) item.get(2)).intValue());
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse((String) item.get(0))));
+            graphics.renderItem(stack, itemsX + ((Number) item.get(1)).intValue(), top + ((Number) item.get(2)).intValue());
         }
     }
 
-    private void drawWorkbench(GuiGraphicsExtractor graphics, int recipeIndex, int left, int top) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH, left + 20, top + 50, 0, 0, 177, 80, 256, 256);
+    private void drawWorkbench(GuiGraphics graphics, int recipeIndex, int left, int top) {
+        graphics.blit(WORKBENCH, left + 20, top + 50, 0, 0, 177, 80, 256, 256);
         if (recipeIndex >= workbench.size()) {
             return;
         }
@@ -245,37 +255,40 @@ public class RecipeBookScreen extends Screen {
         for (int slot = 0; slot < recipe.inputs().size(); slot++) {
             ItemStack stack = recipe.inputs().get(slot);
             if (!stack.isEmpty()) {
-                graphics.item(stack, left + 50 + slot % 3 * 18, top + 67 + slot / 3 * 18);
+                graphics.renderItem(stack, left + 50 + slot % 3 * 18, top + 67 + slot / 3 * 18);
             }
         }
-        graphics.item(recipe.output(), left + 145, top + 85);
+        graphics.renderItem(recipe.output(), left + 145, top + 85);
         String name = recipe.output().getHoverName().getString();
-        graphics.text(font, name, left + 20, top + 40, matchesSearch(name) ? HIGHLIGHT : BLACK, false);
-        graphics.text(font, "Crafted in: Train Workbench", left + 20, top + 130, BLACK, false);
+        graphics.drawString(font, name, left + 20, top + 40, matchesSearch(name) ? HIGHLIGHT : BLACK, false);
+        graphics.drawString(font, "Crafted in: Train Workbench", left + 20, top + 130, BLACK, false);
         if (recipe.craftingTable()) {
-            graphics.text(font, "Also crafted in: Crafting Table", left + 20, top + 140, BLACK, false);
+            graphics.drawString(font, "Also crafted in: Crafting Table", left + 20, top + 140, BLACK, false);
         }
     }
 
-    private void drawAssembly(GuiGraphicsExtractor graphics, int recipeIndex, int base, int top, int indicatorWidth, int offset) {
+    private void drawAssembly(GuiGraphics graphics, int recipeIndex, int base, int top, int indicatorWidth, int offset) {
         if (recipeIndex >= assembly.size()) {
             return;
         }
         boolean right = offset > 0;
         BookRecipe recipe = assembly.get(recipeIndex);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TIERS[recipe.tier() - 1], base + (right ? 340 : 70), top + 50, 0, 0, 177, 163, 256, 256);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.blit(TIERS[recipe.tier() - 1], base + (right ? 340 : 70), top + 50, 0, 0, 177, 163, 256, 256);
+        RenderSystem.disableBlend();
         for (int slot = 0; slot < ASSEMBLY_SLOTS.length; slot++) {
             ItemStack stack = recipe.inputs().get(slot);
             if (!stack.isEmpty()) {
-                graphics.item(stack, base + offset + ASSEMBLY_SLOTS[slot][0], top + ASSEMBLY_SLOTS[slot][1]);
-                graphics.itemDecorations(font, stack, base + offset + ASSEMBLY_SLOTS[slot][0], top + ASSEMBLY_SLOTS[slot][1]);
+                graphics.renderItem(stack, base + offset + ASSEMBLY_SLOTS[slot][0], top + ASSEMBLY_SLOTS[slot][1]);
+                graphics.renderItemDecorations(font, stack, base + offset + ASSEMBLY_SLOTS[slot][0], top + ASSEMBLY_SLOTS[slot][1]);
             }
         }
-        graphics.item(recipe.output(), base + (right ? 432 : 162), top + 177);
+        graphics.renderItem(recipe.output(), base + (right ? 432 : 162), top + 177);
         String name = recipe.output().getItem() instanceof RollingStockItem ? recipe.output().getHoverName().getString() : "";
         int textLeft = base - indicatorWidth + BOOK_WIDTH;
-        graphics.text(font, "Tier: " + recipe.tier(), textLeft + (right ? 338 : -56), top + 40, BLACK, false);
-        graphics.text(font, font.plainSubstrByWidth(name, 150), textLeft + (right ? 225 : -45), top + 56, matchesSearch(name) ? HIGHLIGHT : WHITE, false);
+        graphics.drawString(font, "Tier: " + recipe.tier(), textLeft + (right ? 338 : -56), top + 40, BLACK, false);
+        graphics.drawString(font, font.plainSubstrByWidth(name, 150), textLeft + (right ? 225 : -45), top + 56, matchesSearch(name) ? HIGHLIGHT : WHITE, false);
     }
 
     private boolean matchesSearch(String name) {

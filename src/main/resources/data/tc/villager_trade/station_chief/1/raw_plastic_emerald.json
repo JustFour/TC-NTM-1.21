@@ -1,6 +1,6 @@
 {
   "wants": {
-    "id": "tc:raw_plastic",
+    "id": "hbm:ingot_polymer",
     "count": 20
   },
   "gives": {

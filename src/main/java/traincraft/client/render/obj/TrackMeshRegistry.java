@@ -1,6 +1,6 @@
 package traincraft.client.render.obj;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import traincraft.track.TrackDefinitions;
 import traincraft.track.TrackOrientation;
@@ -10,7 +10,7 @@ import java.util.*;
 
 /** Immutable render variants prepared from the track catalog during resource reload. */
 public final class TrackMeshRegistry {
-    public record Part(ObjMesh mesh, Identifier texture) {}
+    public record Part(ObjMesh mesh, ResourceLocation texture) {}
 
     private static volatile Map<TrackType, List<List<Part>>> baked = Map.of();
 
@@ -39,7 +39,7 @@ public final class TrackMeshRegistry {
                                             definition.x(),
                                             definition.y(),
                                             definition.z()),
-                                    Identifier.parse(definition.texture())));
+                                    ResourceLocation.parse(definition.texture())));
                 }
                 variants.add(List.copyOf(parts));
             }

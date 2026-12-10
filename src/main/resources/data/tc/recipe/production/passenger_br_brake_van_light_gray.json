@@ -4,36 +4,36 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 2
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:iron_frame",
+      "ingredient": { "item": "tc:iron_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 2
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:light_gray_dye"
+      "ingredient": { "item": "minecraft:light_gray_dye" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:wooden_cab",
+      "ingredient": { "item": "tc:wooden_cab" },
       "count": 1
     },
     {
       "slot": 8,
-      "ingredient": "tc:seats",
+      "ingredient": { "item": "tc:seats" },
       "count": 1
     }
   ],

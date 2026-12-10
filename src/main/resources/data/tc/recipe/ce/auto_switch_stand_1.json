@@ -5,10 +5,10 @@
     "BIW"
   ],
   "key": {
-    "C": "tc:electronic_circuit",
-    "B": "minecraft:iron_block",
-    "I": "minecraft:iron_ingot",
-    "W": "#minecraft:planks"
+    "C": { "item": "hbm:circuit_analog" },
+    "B": { "item": "minecraft:iron_block" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "W": { "tag": "minecraft:planks" }
   },
   "result": {
     "id": "tc:auto_switch_stand",

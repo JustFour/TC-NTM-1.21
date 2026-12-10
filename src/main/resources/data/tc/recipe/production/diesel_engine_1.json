@@ -4,39 +4,39 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:piston"
+      "ingredient": { "item": "tc:piston" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:piston"
+      "ingredient": { "item": "tc:piston" }
     },
     {
       "slot": 2,
-      "ingredient": "tc:piston"
+      "ingredient": { "item": "tc:piston" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:cylinder"
+      "ingredient": { "item": "tc:cylinder" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:cylinder"
+      "ingredient": { "item": "tc:cylinder" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:cylinder"
+      "ingredient": { "item": "tc:cylinder" }
     },
     {
       "slot": 6,
-      "ingredient": "tc:camshaft"
+      "ingredient": { "item": "tc:camshaft" }
     },
     {
       "slot": 7,
-      "ingredient": "tc:camshaft"
+      "ingredient": { "item": "tc:camshaft" }
     },
     {
       "slot": 8,
-      "ingredient": "tc:camshaft"
+      "ingredient": { "item": "tc:camshaft" }
     }
   ],
   "result": {

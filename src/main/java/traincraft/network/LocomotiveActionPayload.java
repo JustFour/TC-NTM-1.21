@@ -5,11 +5,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import traincraft.Traincraft;
+import traincraft.vehicle.entity.FreightEntity;
 import traincraft.vehicle.entity.LocomotiveEntity;
 
 public record LocomotiveActionPayload(int entityId, int action) implements CustomPacketPayload {
@@ -25,6 +26,15 @@ public record LocomotiveActionPayload(int entityId, int action) implements Custo
 
     public static final int ACTION_PULL_MODE = 5;
 
+    public static final int ACTION_LIGHTS = 6;
+
+    public static final int ACTION_CRUISE = 7;
+
+    /** The autopilot target up or down a step, from the screen's buttons. */
+    public static final int ACTION_CRUISE_UP = 8;
+
+    public static final int ACTION_CRUISE_DOWN = 9;
+
     private static final int BRAKE_SPEED_LIMIT = 10;
     private static final int ENGINE_STOP_SPEED_LIMIT = 1;
 
@@ -32,7 +42,7 @@ public record LocomotiveActionPayload(int entityId, int action) implements Custo
     private static final double REACH_SQUARED = 64.0;
 
     public static final Type<LocomotiveActionPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "loco_action"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "loco_action"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LocomotiveActionPayload> CODEC =
             StreamCodec.composite(
@@ -49,6 +59,14 @@ public record LocomotiveActionPayload(int entityId, int action) implements Custo
 
     public static void handle(LocomotiveActionPayload payload, IPayloadContext context) {
         Player player = context.player();
+        // A rider in a wagon with a seat opens it with the same key as a driver opens the cab.
+        if (payload.action() == ACTION_OPEN_MENU
+                && player.level().getEntity(payload.entityId()) instanceof FreightEntity freight) {
+            if (player.getVehicle() == freight) {
+                freight.openMenuFor(player);
+            }
+            return;
+        }
         if (!(player.level().getEntity(payload.entityId()) instanceof LocomotiveEntity loco)) {
             return;
         }
@@ -63,7 +81,7 @@ public record LocomotiveActionPayload(int entityId, int action) implements Custo
                 }
             }
             case ACTION_LOCK -> {
-                if (loco.access().isOwner(player.getGameProfile().name())) {
+                if (loco.access().isOwner(player.getGameProfile().getName())) {
                     loco.setLocked(!loco.isLocked());
                 } else {
                     player.sendSystemMessage(Component.literal("You are not the owner"));
@@ -107,6 +125,23 @@ public record LocomotiveActionPayload(int entityId, int action) implements Custo
                         Component.empty()
                                 .append(loco.getTrainName())
                                 .append(pulled ? " can be pulled" : " can pull"));
+            }
+            case ACTION_LIGHTS -> {
+                // From the cab, or from the locomotive's own screen.
+                boolean atControls = player.getVehicle() == loco
+                        || player.containerMenu instanceof traincraft.vehicle.inventory.LocomotiveMenu menu && menu.loco() == loco;
+                if (atControls && loco.mayControl(player)) {
+                    loco.setLightsOn(!loco.lightsOn());
+                }
+            }
+            case ACTION_CRUISE -> {
+                if (player.getVehicle() == loco && loco.mayControl(player)) loco.toggleCruise();
+            }
+            case ACTION_CRUISE_UP, ACTION_CRUISE_DOWN -> {
+                if (player.getVehicle() == loco && loco.mayControl(player)) {
+                    int step = payload.action() == ACTION_CRUISE_UP ? LocomotiveEntity.CRUISE_STEP : -LocomotiveEntity.CRUISE_STEP;
+                    loco.setCruiseTarget(loco.cruiseTarget() + step);
+                }
             }
             case ACTION_HORN -> {
                 if (player.getVehicle() == loco) {

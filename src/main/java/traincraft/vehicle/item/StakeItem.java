@@ -3,10 +3,9 @@ package traincraft.vehicle.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 /**
  * The stake.
@@ -24,13 +23,12 @@ public class StakeItem extends Item {
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
-            TooltipDisplay display,
-            Consumer<Component> lines,
+            List<Component> lines,
             net.minecraft.world.item.TooltipFlag flag) {
-        lines.accept(
+        lines.add(
                 Component.literal("Rolling stock couples from its own screen,")
                         .withStyle(ChatFormatting.GRAY));
-        lines.accept(
+        lines.add(
                 Component.literal(" one toggle per end, front and rear.")
                         .withStyle(ChatFormatting.GRAY));
     }

@@ -4,7 +4,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.network.EngineNumberPayload;
 import traincraft.vehicle.entity.RollingStockEntity;
@@ -31,7 +31,7 @@ public final class EngineNumberScreen extends Screen {
     }
 
     private void apply() {
-        ClientPacketDistributor.sendToServer(
+        PacketDistributor.sendToServer(
                 new EngineNumberPayload(stock.getId(), RollingStockEntity.sanitizeEngineNumber(number.getValue())));
         onClose();
     }

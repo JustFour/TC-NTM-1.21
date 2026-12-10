@@ -193,7 +193,7 @@ public final class LinkHandler {
     }
 
     public static double optimalDistance(RollingStockEntity cart1, RollingStockEntity cart2) {
-        return cart1.optimalDistance(cart2) + cart2.optimalDistance(cart1);
+        return traincraft.vehicle.StockScale.len(cart1.optimalDistance(cart2) + cart2.optimalDistance(cart1));
     }
 
     private static boolean canCartBeAdjustedBy(RollingStockEntity cart1, RollingStockEntity cart2) {

@@ -4,32 +4,32 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:glass",
+      "ingredient": { "item": "minecraft:glass" },
       "count": 1
     },
     {
       "slot": 1,
-      "ingredient": "tc:bogie",
+      "ingredient": { "item": "tc:bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 1
     },
     {
       "slot": 5,
-      "ingredient": "tc:steel_cab",
+      "ingredient": { "item": "tc:steel_cab" },
       "count": 1
     },
     {
       "slot": 8,
-      "ingredient": "tc:seats",
+      "ingredient": { "item": "tc:seats" },
       "count": 1
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:white_dye"
+      "ingredient": { "item": "minecraft:white_dye" }
     }
   ],
   "result": {

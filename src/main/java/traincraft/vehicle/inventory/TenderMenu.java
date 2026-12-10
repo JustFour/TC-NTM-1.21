@@ -4,7 +4,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import traincraft.bootstrap.MenuRegistry;
 import traincraft.vehicle.entity.TenderEntity;
@@ -23,8 +22,8 @@ public class TenderMenu extends FreightMenu {
                     new Slot(tender, slot, 44 + index % 5 * 18, 18 + index / 5 * 18) {
                         @Override
                         public boolean mayPlace(ItemStack stack) {
-                            return ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM) != null
-                                    || playerInventory.player.level().fuelValues().burnDuration(stack) > 0;
+                            return LocomotiveMenu.isWaterContainer(stack)
+                                    || traincraft.ntm.CarFluids.isSteamFuel(stack);
                         }
                     });
         }

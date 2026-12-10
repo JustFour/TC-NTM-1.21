@@ -8,12 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import traincraft.Traincraft;
 import traincraft.vehicle.entity.RollingStockEntity;
@@ -50,11 +49,11 @@ public final class StockLog {
                 appendItem(document, container.getItem(slot));
             }
         }
-        ResourceHandler<FluidResource> tank = stock.tank();
+        IFluidHandler tank = stock.tank();
         if (tank != null) {
-            for (int index = 0; index < tank.size(); index++) {
-                for (int fill = 1000; fill < tank.getAmountAsInt(index); fill += 1000) {
-                    appendItem(document, new ItemStack(tank.getResource(index).getFluid().getBucket()));
+            for (int index = 0; index < tank.getTanks(); index++) {
+                for (int fill = 1000; fill < tank.getFluidInTank(index).getAmount(); fill += 1000) {
+                    appendItem(document, new ItemStack(tank.getFluidInTank(index).getFluid().getBucket()));
                 }
             }
         }
@@ -87,7 +86,7 @@ public final class StockLog {
 
     public static List<ItemStack> items(String document) {
         List<ItemStack> stacks = new ArrayList<>();
-        stacks.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(between(document, "<delegate>", "</delegate>")))));
+        stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(between(document, "<delegate>", "</delegate>")))));
         stacks.addAll(stacks(document));
         return stacks;
     }
@@ -96,7 +95,7 @@ public final class StockLog {
         List<ItemStack> stacks = new ArrayList<>();
         while (document.contains("<ItemStack>")) {
             String entry = between(document, "<ItemStack>", "</ItemStack>");
-            stacks.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(between(entry, "<delegate>", "</delegate>"))),
+            stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(between(entry, "<delegate>", "</delegate>"))),
                     Integer.parseInt(between(entry, "<StackSize>", "</StackSize>"))));
             document = document.substring(document.indexOf("</ItemStack>") + "</ItemStack>".length());
         }

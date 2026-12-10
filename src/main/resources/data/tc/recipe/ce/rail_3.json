@@ -4,7 +4,7 @@
     "R"
   ],
   "key": {
-    "R": "tc:track_small_road_crossing_1"
+    "R": { "item": "tc:track_small_road_crossing_1" }
   },
   "result": {
     "id": "minecraft:rail",

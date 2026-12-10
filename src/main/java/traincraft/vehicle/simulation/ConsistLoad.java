@@ -23,7 +23,8 @@ public record ConsistLoad(
         double customSpeed,
         double accelerate,
         double brake,
-        int fuelRate) {
+        int fuelRate,
+        boolean overloaded) {
 
     public static ConsistLoad of(
             VehicleDefinition spec, double totalMass, int members, double power, double maxSpeed) {
@@ -59,12 +60,24 @@ public record ConsistLoad(
                 loaded ? scaledPower * totalMass : 0.0,
                 loaded ? fuelRate : 0.0,
                 customSpeed,
-                // Upstream only writes the value back when it is still positive, so a consist
-                // heavy enough to drive one of these to zero leaves the locomotive on the
-                // previous figure rather than stopping it.
-                accelerate > 0.0 ? accelerate : spec.accelerationRate(),
+                // Upstream only wrote the value back while it was still positive, so a consist heavy
+                // enough to drive it to zero left the locomotive accelerating as if it ran light. A
+                // train past what it can pull now does not get going at all.
+                loaded ? Math.max(0.0, accelerate) : spec.accelerationRate(),
                 brake > 0.0 && loaded ? brake : spec.brakeRate(),
-                fuelRate > 0 ? fuelRate : spec.fuelConsumption());
+                fuelRate > 0 ? fuelRate : spec.fuelConsumption(),
+                loaded && accelerate <= 0.0);
+    }
+
+    /**
+     * The heaviest consist, in {@link #massPulled}'s units and counting the locomotives themselves, that
+     * {@code power} still gets moving: the load at which {@link #accelerate} comes down to nothing. It
+     * falls as the square of the mass, {@code a - m^2 * 745.7 * 0.8 * 1.13 / (1000 * power)}.
+     */
+    public static double capacity(VehicleDefinition spec, double power) {
+        if (power <= 0.0 || spec.accelerationRate() <= 0.0) return 0.0;
+        double adjusted = Math.sqrt(spec.accelerationRate() * 1000.0 * power / (745.7 * 0.8 * 1.13));
+        return adjusted / 0.745 * 10.0;
     }
 
     private static double scalePower(double power) {

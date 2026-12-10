@@ -1,6 +1,6 @@
 package traincraft.client.render.obj;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -22,25 +22,25 @@ import java.util.Map;
  * <p>Parsing happens in {@code prepare}, which the reload framework runs off the render thread;
  * only the (cheap) hand-off happens in {@code apply}. Nothing here allocates per frame.
  */
-public final class ObjMeshManager extends SimplePreparableReloadListener<Map<Identifier, ObjMesh>> {
+public final class ObjMeshManager extends SimplePreparableReloadListener<Map<ResourceLocation, ObjMesh>> {
 
     public static final ObjMeshManager INSTANCE = new ObjMeshManager();
 
     /** Directory scanned for models, relative to an asset namespace root. */
     private static final String MODEL_DIR = "models";
 
-    private volatile Map<Identifier, ObjMesh> meshes = Map.of();
+    private volatile Map<ResourceLocation, ObjMesh> meshes = Map.of();
 
     private ObjMeshManager() {}
 
-    public @Nullable ObjMesh get(Identifier id) {
+    public @Nullable ObjMesh get(ResourceLocation id) {
         return meshes.get(id);
     }
 
     /** Looks up by bare file name, e.g. {@code track_normal.obj}. */
     public @Nullable ObjMesh get(String fileName) {
         return meshes.get(
-                Identifier.fromNamespaceAndPath(Traincraft.MODID, MODEL_DIR + "/" + fileName));
+                ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, MODEL_DIR + "/" + fileName));
     }
 
     public int size() {
@@ -48,16 +48,16 @@ public final class ObjMeshManager extends SimplePreparableReloadListener<Map<Ide
     }
 
     @Override
-    protected Map<Identifier, ObjMesh> prepare(ResourceManager manager, ProfilerFiller profiler) {
-        Map<Identifier, ObjMesh> loaded = new HashMap<>();
-        Map<Identifier, Resource> found =
+    protected Map<ResourceLocation, ObjMesh> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<ResourceLocation, ObjMesh> loaded = new HashMap<>();
+        Map<ResourceLocation, Resource> found =
                 manager.listResources(
                         MODEL_DIR,
                         id ->
                                 Traincraft.MODID.equals(id.getNamespace())
                                         && id.getPath().endsWith(".obj"));
 
-        for (Map.Entry<Identifier, Resource> entry : found.entrySet()) {
+        for (Map.Entry<ResourceLocation, Resource> entry : found.entrySet()) {
             try (InputStream in = entry.getValue().open()) {
                 loaded.put(entry.getKey(), ObjParser.parse(in));
             } catch (IOException | RuntimeException e) {
@@ -71,7 +71,7 @@ public final class ObjMeshManager extends SimplePreparableReloadListener<Map<Ide
 
     @Override
     protected void apply(
-            Map<Identifier, ObjMesh> prepared, ResourceManager manager, ProfilerFiller profiler) {
+            Map<ResourceLocation, ObjMesh> prepared, ResourceManager manager, ProfilerFiller profiler) {
         this.meshes = prepared;
         Traincraft.LOGGER.info("Loaded {} OBJ models", prepared.size());
         TrackMeshRegistry.bake(this);

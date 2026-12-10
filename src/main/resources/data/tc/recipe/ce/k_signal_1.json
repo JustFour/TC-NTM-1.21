@@ -6,9 +6,9 @@
     " L "
   ],
   "key": {
-    "L": "minecraft:redstone_lamp",
-    "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
+    "L": { "item": "minecraft:redstone_lamp" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" }
   },
   "result": {
     "id": "tc:k_signal",

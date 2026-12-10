@@ -4,7 +4,7 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:sugar_cane"
+      "ingredient": { "item": "minecraft:sugar_cane" }
     }
   ],
   "result": {

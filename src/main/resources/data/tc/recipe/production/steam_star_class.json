@@ -4,47 +4,47 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 8
     },
     {
       "slot": 1,
-      "ingredient": "tc:wooden_bogie",
+      "ingredient": { "item": "tc:wooden_bogie" },
       "count": 3
     },
     {
       "slot": 2,
-      "ingredient": "tc:wooden_frame",
+      "ingredient": { "item": "tc:wooden_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 2
     },
     {
       "slot": 4,
-      "ingredient": "tc:iron_chimney",
+      "ingredient": { "item": "tc:iron_chimney" },
       "count": 1
     },
     {
       "slot": 6,
-      "ingredient": "tc:iron_boiler",
+      "ingredient": { "item": "tc:iron_boiler" },
       "count": 1
     },
     {
       "slot": 7,
-      "ingredient": "tc:iron_firebox",
+      "ingredient": { "item": "tc:iron_firebox" },
       "count": 1
     },
     {
       "slot": 8,
-      "ingredient": "#c:ingots/gold",
+      "ingredient": { "tag": "c:ingots/gold" },
       "count": 2
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:brown_dye"
+      "ingredient": { "item": "minecraft:brown_dye" }
     }
   ],
   "result": {

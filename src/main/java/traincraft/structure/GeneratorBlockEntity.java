@@ -2,15 +2,14 @@ package traincraft.structure;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.energy.EnergyStorage;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import traincraft.TraincraftConfig;
 
@@ -31,7 +30,7 @@ public class GeneratorBlockEntity extends StructureBlockEntity {
     }
 
     private final Kind kind;
-    private final SimpleEnergyHandler handler;
+    private final GeneratorStorage handler;
     private int ticks;
     private boolean sheltered;
     private int spinDirection = -1;
@@ -39,7 +38,7 @@ public class GeneratorBlockEntity extends StructureBlockEntity {
     public GeneratorBlockEntity(Kind kind, BlockPos pos, BlockState blockState) {
         super(StructureRegistry.GENERATOR.get(), pos, blockState);
         this.kind = kind;
-        this.handler = new SimpleEnergyHandler(kind.capacity, 0, kind.transfer);
+        this.handler = new GeneratorStorage(kind.capacity, kind.transfer);
     }
 
     public Kind kind() {
@@ -47,7 +46,7 @@ public class GeneratorBlockEntity extends StructureBlockEntity {
     }
 
     public int stored() {
-        return handler.getAmountAsInt();
+        return handler.getEnergyStored();
     }
 
     public boolean spinning() {
@@ -113,34 +112,46 @@ public class GeneratorBlockEntity extends StructureBlockEntity {
             return;
         }
         for (Direction side : Direction.values()) {
-            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, worldPosition.relative(side), side.getOpposite());
+            IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, worldPosition.relative(side), side.getOpposite());
             if (target == null) {
                 continue;
             }
-            try (Transaction transaction = Transaction.openRoot()) {
-                int accepted = target.insert(Math.min(stored(), kind.transfer), transaction);
-                if (accepted > 0) {
-                    handler.set(stored() - accepted);
-                    transaction.commit();
-                    setChanged();
-                }
-            }
+            int accepted = target.receiveEnergy(Math.min(stored(), kind.transfer), false);
+            if (accepted > 0) handler.set(stored() - accepted);
         }
     }
 
-    public EnergyHandler handler() {
+    public IEnergyStorage handler() {
         return handler;
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("energy").ifPresent(handler::deserialize);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        handler.set(input.getInt("energy"));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        handler.serialize(output.child("energy"));
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
+        output.putInt("energy", stored());
+    }
+
+    private final class GeneratorStorage extends EnergyStorage {
+        GeneratorStorage(int capacity, int transfer) {
+            super(capacity, 0, transfer);
+        }
+
+        void set(int amount) {
+            energy = Math.clamp(amount, 0, capacity);
+            setChanged();
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            int extracted = super.extractEnergy(maxExtract, simulate);
+            if (!simulate && extracted > 0) setChanged();
+            return extracted;
+        }
     }
 }

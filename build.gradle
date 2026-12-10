@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.146'
+    id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
 }
 
@@ -30,8 +30,8 @@ base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 25 to end users in 26.2, so mods target Java 25.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+// Minecraft 1.21.1 targets Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     development {
@@ -68,12 +68,12 @@ neoForge {
         }
 
         data {
-            clientData()
+            data()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
         // Scripted screenshot harness. Driven by traincraft.development.scenario.HarnessBootstrap.
-        //   gradlew runHarness -Pscenario=../scenarios/tracks/t01_small_straight.json -Pout=../artifacts/captures/26.2/dev
+        //   gradlew runHarness -Pscenario=../scenarios/tracks/t01_small_straight.json -Pout=../artifacts/captures/1.21.1/dev
         harness {
             client()
             gameDirectory = project.file('run-harness')
@@ -126,7 +126,7 @@ configurations {
     developmentRuntimeOnly.extendsFrom runtimeOnly
 }
 
-// gradlew tc --args="capture ../scenarios/tracks/t01_small_straight.json ../artifacts/captures/26.2/dev"
+// gradlew tc --args="capture ../scenarios/tracks/t01_small_straight.json ../artifacts/captures/1.21.1/dev"
 tasks.register('tc', JavaExec) {
     group = 'traincraft'
     description = 'Traincraft verification tooling (capture / compare / sheet / objstat / trackitems)'
@@ -155,6 +155,10 @@ tasks.register('trackitems', JavaExec) {
 
 
 dependencies {
+    // NTM-Continuum and its Golem Core library, from the NTM-Continuum GitHub releases (v1.0.8-build.4).
+    implementation files("libs/hbm-neoforge-${ntm_version}+${minecraft_version}-build.4.jar", "libs/golemcore-neoforge-${ntm_version}+${minecraft_version}-build.4.jar")
+    compileOnly "org.jspecify:jspecify:1.0.0"
+    developmentCompileOnly "org.jspecify:jspecify:1.0.0"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
@@ -163,7 +167,7 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.junit.jupiter:junit-jupiter-params'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
 }
 
 tasks.named('test', Test).configure {
@@ -217,4 +221,8 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+tasks.named('compileDevelopmentJava', JavaCompile).configure {
+    options.compilerArgs += ['-Xmaxerrs', '1000']
 }

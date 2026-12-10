@@ -1,5 +1,9 @@
 package traincraft.vehicle.entity;
 
+import com.hbm.inventory.fluid.FluidType;
+import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.fluid.tank.FluidTankNTM;
+
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -7,15 +11,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
+import traincraft.ntm.ContainerSlots;
+import traincraft.ntm.FluidCar;
+import traincraft.ntm.NtmTankHandler;
 import traincraft.vehicle.inventory.TenderMenu;
 import traincraft.vehicle.simulation.CargoTank;
 
-public abstract class TenderEntity extends FreightEntity {
+/** A tender: coal-type fuel in its slots and an NTM water tank the loading station can fill. */
+public abstract class TenderEntity extends FreightEntity implements FluidCar {
 
     public static final int SLOTS = 16;
     public static final int WATER_SLOT = 0;
@@ -24,15 +31,26 @@ public abstract class TenderEntity extends FreightEntity {
     private static final EntityDataAccessor<Integer> WATER =
             SynchedEntityData.defineId(TenderEntity.class, EntityDataSerializers.INT);
 
-    private final CargoTank tank = new CargoTank(() -> spec().tankCapacity());
+    private final FluidTankNTM tank = new FluidTankNTM(Fluids.WATER, spec().tankCapacity());
+    private final NtmTankHandler handler = new NtmTankHandler(tank, TenderEntity::isWater);
 
     protected TenderEntity(EntityType<?> type, Level level) {
         super(type, level);
     }
 
+    static boolean isWater(FluidType type) {
+        return type == Fluids.WATER;
+    }
+
     @Override
     protected int cargoSlots() {
         return SLOTS;
+    }
+
+    /** The coal heap on the model shows the fuel slots; the water container's slot is not fuel. */
+    @Override
+    protected boolean countsAsLoad(int slot) {
+        return slot != WATER_SLOT;
     }
 
     @Override
@@ -49,13 +67,24 @@ public abstract class TenderEntity extends FreightEntity {
         return spec().tankCapacity();
     }
 
-    public CargoTank tank() {
+    @Override
+    public FluidTankNTM ntmTank() {
         return tank;
     }
 
+    @Override
+    public boolean allows(FluidType type) {
+        return isWater(type);
+    }
+
+    @Override
+    public IFluidHandler tank() {
+        return handler;
+    }
+
     public void fillWater(int millibuckets) {
-        tank.fill(millibuckets);
-        entityData.set(WATER, tank.amount());
+        tank.fill(Fluids.WATER, millibuckets, true);
+        entityData.set(WATER, tank.getFill());
     }
 
     @Override
@@ -69,24 +98,34 @@ public abstract class TenderEntity extends FreightEntity {
         if (level().isClientSide()) {
             return;
         }
-        entityData.set(WATER, tank.amount());
-        if (!getItem(WATER_SLOT).isEmpty() && tickCount % 8 == 0) {
-            ItemStack emptied = tank.drainContainer(this, WATER_SLOT);
-            if (!emptied.isEmpty() && !placeInCargo(this, WATER_SLOT + 1, emptied)) {
-                spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), emptied, 1.0F);
-            }
+        if (tickCount % 8 == 0) {
+            ContainerSlots.empty(tank, this, WATER_SLOT, TenderEntity::isWater, emptied -> {
+                if (!placeInCargo(this, WATER_SLOT + 1, emptied)) {
+                    spawnAtLocation(emptied, 1.0F);
+                }
+            });
         }
+        entityData.set(WATER, tank.getFill());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        input.child("tank").ifPresent(tank::deserialize);
+        if (input.contains("ntm")) {
+            tank.readCarried(input, "ntm");
+        } else {
+            // Saved before the NTM tank.
+            CargoTank old = new CargoTank(this::getTankCapacity);
+            old.readFromNBT(registryAccess(), input.getCompound("tank"));
+            tank.setFill(Math.min(old.amount(), getTankCapacity()));
+        }
+        tank.setTankType(Fluids.WATER);
+        entityData.set(WATER, tank.getFill());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
-        tank.serialize(output.child("tank"));
+        tank.writeCarried(output, "ntm");
     }
 }

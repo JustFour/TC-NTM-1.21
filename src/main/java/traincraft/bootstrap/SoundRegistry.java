@@ -1,7 +1,7 @@
 package traincraft.bootstrap;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -168,7 +168,7 @@ public final class SoundRegistry {
     private SoundRegistry() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
-        Identifier id = Identifier.fromNamespaceAndPath(Traincraft.MODID, name);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, name);
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
     }
 }

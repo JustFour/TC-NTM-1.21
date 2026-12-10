@@ -6,8 +6,8 @@
     "SSS"
   ],
   "key": {
-    "S": "minecraft:stick",
-    "L": "#minecraft:logs"
+    "S": { "item": "minecraft:stick" },
+    "L": { "tag": "minecraft:logs" }
   },
   "result": {
     "id": "tc:bridge_pillar",

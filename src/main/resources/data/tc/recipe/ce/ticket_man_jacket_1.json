@@ -6,9 +6,9 @@
     "X#X"
   ],
   "key": {
-    "P": "minecraft:leather_chestplate",
-    "#": "#c:dyes/blue",
-    "X": "minecraft:string"
+    "P": { "item": "minecraft:leather_chestplate" },
+    "#": { "tag": "c:dyes/blue" },
+    "X": { "item": "minecraft:string" }
   },
   "result": {
     "id": "tc:ticket_man_jacket",

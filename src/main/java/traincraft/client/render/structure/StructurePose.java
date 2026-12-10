@@ -3,12 +3,10 @@ package traincraft.client.render.structure;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 import org.joml.Vector3f;
 
@@ -16,6 +14,7 @@ import traincraft.Traincraft;
 import traincraft.client.render.models.VehicleModels;
 import traincraft.client.render.obj.ObjMesh;
 import traincraft.client.render.obj.ObjMeshManager;
+import traincraft.client.render.obj.ObjMeshRenderer;
 
 public final class StructurePose {
 
@@ -41,32 +40,20 @@ public final class StructurePose {
         }
     }
 
-    public static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/structure/" + name + ".png");
+    public static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/structure/" + name + ".png");
     }
 
-    public static void model(PoseStack poseStack, SubmitNodeCollector collector, String model, String texture, int light, int colour) {
-        var baked = VehicleModels.INSTANCE.get(model);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(texture(texture)), (pose, buffer) -> baked.render(pose, buffer, light, 0.0F, 0));
+    static void model(PoseStack poseStack, MultiBufferSource buffers, String model, String texture, int light, int overlay) {
+        VehicleModels.INSTANCE.get(model).render(poseStack,
+                buffers.getBuffer(RenderType.entityCutout(texture(texture))), light, overlay, 0.0F, 0);
     }
 
-    public static void obj(PoseStack poseStack, SubmitNodeCollector collector, String obj, String texture, int light, int colour) {
+    static void obj(PoseStack poseStack, MultiBufferSource buffers, String obj, String texture, int light, int overlay, int colour) {
         ObjMesh mesh = ObjMeshManager.INSTANCE.get(obj + ".obj");
-        if (mesh == null) {
-            return;
-        }
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(texture(texture)), (pose, buffer) -> emit(pose, buffer, mesh, light, colour));
-    }
-
-    private static void emit(PoseStack.Pose pose, VertexConsumer buffer, ObjMesh mesh, int light, int colour) {
-        int slots = mesh.vertexSlotCount();
-        for (int i = 0; i < slots; i++) {
-            buffer.addVertex(pose, mesh.posX(i), mesh.posY(i), mesh.posZ(i))
-                    .setColor(colour)
-                    .setUv(mesh.u(i), mesh.v(i))
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(light)
-                    .setNormal(pose, mesh.normX(i), mesh.normY(i), mesh.normZ(i));
+        if (mesh != null) {
+            ObjMeshRenderer.render(mesh, poseStack.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(texture(texture))),
+                    light, overlay, colour);
         }
     }
 }

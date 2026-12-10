@@ -32,7 +32,7 @@ class FleetTest {
             Map.entry("br01", 79),
             Map.entry("coranation_class", 393),
             Map.entry("gs4", 129),
-            Map.entry("er_ussr", 80),
+            Map.entry("er_ussr", 13), // remade: body, five wheelsets, rods, main rods and crossheads both sides, headlamps,
             Map.entry("c41", 615),
             Map.entry("c41_080", 596),
             Map.entry("alco_sc4", 671),
@@ -86,8 +86,7 @@ class FleetTest {
             Map.entry("tender_br01", 57),
             Map.entry("tender_br01_cargo", 1),
             Map.entry("tender_coranation_class", 102),
-            Map.entry("tender_er_ussr", 44),
-            Map.entry("tender_er_ussr_cargo", 1),
+            Map.entry("tender_er_ussr", 6), // remade: body, four wheelsets, the coal heap,
             Map.entry("tender_c62", 9),
             Map.entry("tender_d51", 18),
             Map.entry("tender_adler", 179),
@@ -107,7 +106,7 @@ class FleetTest {
             Map.entry("snow_plow", 120),
             Map.entry("kof", 74),
             Map.entry("gp40", 352),
-            Map.entry("chme3", 37),
+            Map.entry("chme3", 10), // remade: body, six wheelsets, three lamp groups
             Map.entry("gp7_red", 57),
             Map.entry("shunter", 93),
             Map.entry("ic4_dsb_mg_part1", 118),
@@ -258,7 +257,7 @@ class FleetTest {
             Map.entry("class389_front", 465),
             Map.entry("class442_dts", 368),
             Map.entry("m8_dnf1", 223),
-            Map.entry("vl10", 40),
+            Map.entry("vl10", 12), // remade: body, four wheelsets, five pantograph members, two lamp groups
             Map.entry("passenger_cart_blue", 96),
             Map.entry("passenger_cart_black_small", 23),
             Map.entry("passenger_long_green", 62),
@@ -412,11 +411,9 @@ class FleetTest {
             Map.entry("freight_minetrain_2", 27),
             Map.entry("freight_minetrain_2_cargo", 2),
             Map.entry("freight_gtng", 103),
-            Map.entry("freight_flat_cart_wood_logs", 25),
-            Map.entry("freight_flat_cart_wood_logs_cargo", 3),
-            Map.entry("freight_closed_red_brown", 25),
-            Map.entry("freight_open_red_brown", 23),
-            Map.entry("freight_open_red_brown_cargo", 1),
+            Map.entry("freight_flat_cart_wood_logs", 9), // remade: body, four wheelsets, four log layers
+            Map.entry("freight_closed_red_brown", 5), // remade: body, four wheelsets
+            Map.entry("freight_open_red_brown", 6), // remade: body, four wheelsets, the heap
             Map.entry("freight_wagen_db", 42),
             Map.entry("freight_flat_car_rails_db", 26),
             Map.entry("freight_flat_car_rails_db_cargo", 27),
@@ -484,7 +481,7 @@ class FleetTest {
             Map.entry("tank_tank_wagon_db", 59),
             Map.entry("tank_tank_three_dome", 131),
             Map.entry("tank_tank_wagon_us", 39),
-            Map.entry("tank_tank_wagon_grey", 34),
+            Map.entry("tank_tank_wagon_grey", 5), // remade: body, four wheelsets
             Map.entry("tank_tank_cart_lava", 66),
             Map.entry("tank_tank_wagon_yellow", 21),
             Map.entry("tank_bap_dot11111000", 84),

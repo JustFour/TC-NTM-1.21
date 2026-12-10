@@ -18,8 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 import traincraft.vehicle.inventory.FreightMenu;
@@ -59,7 +58,17 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
     }
 
     private void countFilled() {
-        entityData.set(FILLED, (int) cargo.contents().stream().filter(stack -> !stack.isEmpty()).count());
+        var contents = cargo.contents();
+        int filled = 0;
+        for (int slot = 0; slot < contents.size(); slot++) {
+            if (!contents.get(slot).isEmpty() && countsAsLoad(slot)) filled++;
+        }
+        entityData.set(FILLED, filled);
+    }
+
+    /** Whether a full slot counts towards the load the model shows (a tender's coal heap, a wagon's cargo). */
+    protected boolean countsAsLoad(int slot) {
+        return true;
     }
 
     /** Upstream's {@code getInventoryRows}: the cargo capacity, scaled by a ninth. */
@@ -70,7 +79,7 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
     // --- Interaction ------------------------------------------------------------------------
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (player.getVehicle() == this) {
             return InteractionResult.PASS;
         }
@@ -93,10 +102,29 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
         if (held.getItem() instanceof DyeItem) {
             player.sendSystemMessage(Component.literal("No other colors available"));
         }
+        // Stock with a seat takes a plain click as getting in; a sneaking click, or one while the seat
+        // is taken, still opens the wagon.
+        if (seatsRider() && !player.isShiftKeyDown() && getFirstPassenger() == null) {
+            player.startRiding(this);
+            return InteractionResult.SUCCESS;
+        }
+        openMenuFor(player);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Whether a player can sit in this wagon as well as load it. */
+    protected boolean seatsRider() {
+        return false;
+    }
+
+    /** Opens the wagon's screen, unless it is locked against this player. */
+    public void openMenuFor(Player player) {
+        if (refusesLocked(player, ItemStack.EMPTY)) {
+            return;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(this, buffer -> buffer.writeVarInt(getId()));
         }
-        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -119,7 +147,6 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
      * <p>The common half never removes anything: upstream removes a passenger car there and leaves
      * a freight cart to the second half, below.
      */
-    @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (canBeDestroyedByPlayer(source)) {
             return true;
@@ -145,11 +172,11 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
     /** Upstream puts only the cart itself behind the creative test; the cargo always drops. */
     private void dropCart(ServerLevel level, boolean creative) {
         if (!creative) {
-            spawnAtLocation(level, dropStack());
+            spawnAtLocation(dropStack());
         }
         for (ItemStack stack : cargo.contents()) {
             if (!stack.isEmpty()) {
-                spawnAtLocation(level, stack);
+                spawnAtLocation(stack);
             }
         }
     }
@@ -215,16 +242,16 @@ public abstract class FreightEntity extends RollingStockEntity implements Contai
     // --- Persistence ------------------------------------------------------------------------
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
         cargo.clearContent();
-        cargo.load(input);
+        cargo.load(input, registryAccess());
         countFilled();
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
-        cargo.save(output);
+        cargo.save(output, registryAccess());
     }
 }

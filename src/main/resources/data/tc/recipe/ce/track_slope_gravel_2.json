@@ -4,35 +4,35 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     },
     {
       "slot": 2,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     },
     {
       "slot": 5,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     },
     {
       "slot": 6,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     },
     {
       "slot": 7,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:gravel"
+      "ingredient": { "item": "minecraft:gravel" }
     }
   ],
   "result": {

@@ -10,11 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -56,7 +56,7 @@ public final class ClientPlayerActions {
         if (player == null) {
             return false;
         }
-        Identifier wanted = Identifier.parse(tabId);
+        ResourceLocation wanted = ResourceLocation.parse(tabId);
         CreativeModeTab found = null;
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
             var key = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
@@ -71,7 +71,7 @@ public final class ClientPlayerActions {
             return false;
         }
         CreativeModeInventoryScreen.selectedTab = found;
-        minecraft.gui.setScreen(
+        minecraft.setScreen(
                 new CreativeModeInventoryScreen(
                         player,
                         player.connection.enabledFeatures(),
@@ -86,7 +86,7 @@ public final class ClientPlayerActions {
     /** Lists what the open tab is actually offering, which is the thing under test. */
     public static void logTabContents(String tabId) {
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
-            if (Identifier.parse(tabId).equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab))) {
+            if (ResourceLocation.parse(tabId).equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab))) {
                 StringBuilder sb = new StringBuilder();
                 for (ItemStack stack : tab.getDisplayItems()) {
                     sb.append("\n    ")
@@ -157,16 +157,16 @@ public final class ClientPlayerActions {
      * are all exercised; the label is what a player reads off the screen.
      */
     public static boolean clickButton(Minecraft minecraft, String label) {
-        if (minecraft.gui.screen() == null) {
+        if (minecraft.screen == null) {
             Traincraft.LOGGER.error("clickButton: no screen open");
             return false;
         }
         StringBuilder seen = new StringBuilder();
-        for (var child : minecraft.gui.screen().children()) {
+        for (var child : minecraft.screen.children()) {
             if (child instanceof AbstractButton button) {
                 seen.append(" [").append(button.getMessage().getString()).append(']');
                 if (button.getMessage().getString().equalsIgnoreCase(label)) {
-                    button.onPress(null);
+                    button.onPress();
                     Traincraft.LOGGER.info("pressed the {} button", label);
                     return true;
                 }
@@ -188,7 +188,7 @@ public final class ClientPlayerActions {
         if (player == null || player.containerMenu == null) {
             return false;
         }
-        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId)).orElse(null);
+        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(itemId)).orElse(null);
         AbstractContainerMenu menu = player.containerMenu;
         for (int i = 0; i < menu.slots.size(); i++) {
             if (menu.slots.get(i).getItem().getItem() == item) {
@@ -216,11 +216,11 @@ public final class ClientPlayerActions {
             return false;
         }
         ItemStack before = menu.slots.get(slot).getItem().copy();
-        minecraft.gameMode.handleContainerInput(
+        minecraft.gameMode.handleInventoryMouseClick(
                 menu.containerId,
                 slot,
                 0,
-                quick ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP,
+                quick ? ClickType.QUICK_MOVE : ClickType.PICKUP,
                 player);
         Traincraft.LOGGER.info(
                 "clicked slot {} ({}{}), holding {}",
@@ -236,7 +236,7 @@ public final class ClientPlayerActions {
         if (player == null || minecraft.gameMode == null) {
             return false;
         }
-        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId)).orElse(null);
+        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(itemId)).orElse(null);
         if (item == null) {
             Traincraft.LOGGER.error("pickIntoHotbar: no item {}", itemId);
             return false;
@@ -245,7 +245,7 @@ public final class ClientPlayerActions {
         player.getInventory().setItem(hotbarSlot, stack);
         // The inventory menu numbers the hotbar from 36; that is what the server expects.
         minecraft.gameMode.handleCreativeModeItemAdd(stack, 36 + hotbarSlot);
-        player.getInventory().setSelectedSlot(hotbarSlot);
+        player.getInventory().selected = hotbarSlot;
         Traincraft.LOGGER.info("picked {} into hotbar slot {}", itemId, hotbarSlot);
         return true;
     }
@@ -265,10 +265,10 @@ public final class ClientPlayerActions {
             return;
         }
         Vec3 centre = Vec3.atCenterOf(pos);
-        player.snapTo(centre.x, pos.getY() + 1.5, centre.z + 1.5, yaw, 20.0F);
+        player.moveTo(centre.x, pos.getY() + 1.5, centre.z + 1.5, yaw, 20.0F);
         player.connection.send(
                 new ServerboundMovePlayerPacket.PosRot(
-                        player.getX(), player.getY(), player.getZ(), yaw, 20.0F, true, false));
+                        player.getX(), player.getY(), player.getZ(), yaw, 20.0F, true));
         Traincraft.LOGGER.info(
                 "standing at {},{},{} facing {}", player.getX(), player.getY(), player.getZ(), yaw);
     }
@@ -319,7 +319,7 @@ public final class ClientPlayerActions {
         player.setShiftKeyDown(crouching);
         var result =
                 minecraft.gameMode.interact(
-                        player, entity, new EntityHitResult(entity), InteractionHand.MAIN_HAND);
+                        player, entity, InteractionHand.MAIN_HAND);
         player.setShiftKeyDown(false);
         Traincraft.LOGGER.info(
                 "right-clicked {} crouching={} -> {}",
@@ -344,6 +344,6 @@ public final class ClientPlayerActions {
         if (minecraft.player != null) {
             minecraft.player.closeContainer();
         }
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
     }
 }

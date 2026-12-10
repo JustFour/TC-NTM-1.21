@@ -3,7 +3,7 @@
     "id": "minecraft:emerald"
   },
   "gives": {
-    "id": "tc:empty_canister",
+    "id": "hbm:canister_empty",
     "count": 40
   },
   "max_uses": 12,

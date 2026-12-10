@@ -3,7 +3,7 @@
     "id": "minecraft:emerald"
   },
   "gives": {
-    "id": "tc:coal_dust",
+    "id": "hbm:powder_coal",
     "count": 15
   },
   "max_uses": 12,

@@ -26,8 +26,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_STEAM_ALICE.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_STEAM_BR80 =
@@ -36,8 +35,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_STEAM_BR80.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> FREIGHT_CART_YELLOW =
@@ -46,8 +44,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.FREIGHT_CART_YELLOW.get()));
 
     public static final DeferredHolder<Item, StakeItem> STAKE =
@@ -57,8 +54,7 @@ public final class ItemRegistry {
                             new StakeItem(
                                     new Item.Properties()
                                             .stacksTo(1)
-                                            .durability(200)
-                                            .setId(ResourceKey.create(Registries.ITEM, name))));
+                                            .durability(200)));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_ELECTRIC_BR185 =
             ITEMS.register(
@@ -66,8 +62,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_ELECTRIC_BR185.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_DIESEL_ES44 =
@@ -76,8 +71,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_DIESEL_ES44.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_DIESEL_SD40 =
@@ -86,8 +80,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_DIESEL_SD40.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_DIESEL_SD70 =
@@ -96,8 +89,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_DIESEL_SD70.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_DIESEL_V60 =
@@ -106,8 +98,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_DIESEL_V60.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_ELECTRIC_BR_E69 =
@@ -116,8 +107,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_ELECTRIC_BR_E69.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_ELECTRIC_E10 =
@@ -126,8 +116,7 @@ public final class ItemRegistry {
                     name ->
                             new RollingStockItem(
                                     new Item.Properties()
-                                            .stacksTo(1)
-                                            .setId(ResourceKey.create(Registries.ITEM, name)),
+                                            .stacksTo(1),
                                     () -> EntityRegistry.LOCO_ELECTRIC_E10.get()));
 
     public static final DeferredHolder<Item, RollingStockItem> LOCO_STEAM_A4 =
@@ -1297,6 +1286,9 @@ public final class ItemRegistry {
     public static final DeferredHolder<Item, RollingStockItem> FREIGHT_FLAT_CART_WOOD_LOGS =
             rollingStock("freight_flat_cart_wood_logs", () -> EntityRegistry.FREIGHT_FLAT_CART_WOOD_LOGS.get());
 
+    public static final DeferredHolder<Item, RollingStockItem> FREIGHT_NUKE_FLAT =
+            rollingStock("freight_nuke_flat", () -> EntityRegistry.FREIGHT_NUKE_FLAT.get());
+
     public static final DeferredHolder<Item, RollingStockItem> FREIGHT_CLOSED_RED_BROWN =
             rollingStock("freight_closed_red_brown", () -> EntityRegistry.FREIGHT_CLOSED_RED_BROWN.get());
 
@@ -1613,8 +1605,7 @@ public final class ItemRegistry {
                 id ->
                         new RollingStockItem(
                                 new Item.Properties()
-                                        .stacksTo(1)
-                                        .setId(ResourceKey.create(Registries.ITEM, id)),
+                                        .stacksTo(1),
                                 type));
     }
 

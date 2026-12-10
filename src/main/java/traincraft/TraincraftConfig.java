@@ -61,7 +61,7 @@ public final class TraincraftConfig {
                 .comment("Allows placing tenders")
                 .define("ENABLE_TENDERS", true);
         CHUNK_LOADING = builder
-                .comment("Lets the chunk loader activator make a locomotive keep the chunks around it loaded")
+                .comment("Lets the chunk loader activator make a locomotive, and the tracks builder's own switch, keep the chunks around them loaded")
                 .define("ENABLE_CHUNK_LOADING", true);
         POSSIBLE_COLOURS_IN_CHAT = builder
                 .comment("Disables the chat messages telling you the possible colors when coloring trains with dye")
@@ -74,7 +74,7 @@ public final class TraincraftConfig {
                 .worldRestart()
                 .define("MAKE_MODPACKS_GREAT_AGAIN", false);
         SPLIT_CREATIVE_TAB = builder
-                .comment("setting this to true will split the creative tab in 2, one is used for trains, the other for materials and Tracks.")
+                .comment("No longer used: trains always have creative tabs of their own (trains, and remade models).")
                 .define("SPLIT_CREATIVE_TAB", false);
         WINDMILL_CHECK_RADIUS = builder
                 .comment("This sets the radius for the can-see-the-sky-check area around the windmill. 0=only location of windmill, 1=3x3, 2=5x5 etc. Use -1 to turn of this check completely.")
@@ -90,8 +90,8 @@ public final class TraincraftConfig {
                 .comment("Logs the data for trains and rollingstock, turning this off will improve performance but break the admin book")
                 .define("ENABLE_TRANSPORT_LOGGING", true);
         HOLIDAY_SKINS = builder
-                .comment("Enables seasonal holiday skins for certain trains and stock. Options: True, False, Force")
-                .defineInList("ENABLE_HOLIDAY_SKINS", "True", Arrays.asList("True", "False", "Force"));
+                .comment("Seasonal holiday skins (the Christmas wreath on some trains, December 1 to January 6). Options: True (by the date), False (never), Force (always). Off by default.")
+                .defineInList("ENABLE_HOLIDAY_SKINS", "False", Arrays.asList("True", "False", "Force"));
         SPEC = builder.build();
         SWITCHES = Map.of(
                 "ENABLE_FUEL_ORES_SPAWN", FUEL_ORES,

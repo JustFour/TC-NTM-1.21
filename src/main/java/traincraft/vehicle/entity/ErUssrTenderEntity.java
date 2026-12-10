@@ -34,4 +34,10 @@ public class ErUssrTenderEntity extends TenderEntity {
     public float optimalDistance(RollingStockEntity other) {
         return 1.67F;
     }
+
+    /** Bogie wheels of 3.3 px radius (model px). */
+    @Override
+    protected double wheelRadius() {
+        return 3.3 / 16.0;
+    }
 }

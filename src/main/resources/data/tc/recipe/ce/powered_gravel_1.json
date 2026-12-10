@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:redstone",
-    "minecraft:gravel"
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:gravel" }
   ],
   "result": {
     "id": "tc:powered_gravel",

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PMP",
+    "DBD",
+    "PSP"
+  ],
+  "key": {
+    "P": { "item": "hbm:plate_steel" },
+    "M": { "item": "hbm:motor" },
+    "D": { "item": "hbm:fluid_duct_neo" },
+    "B": { "item": "hbm:barrel_steel" },
+    "S": { "item": "hbm:pipes_steel" }
+  },
+  "result": {
+    "id": "tc:loading_station",
+    "count": 1
+  }
+}

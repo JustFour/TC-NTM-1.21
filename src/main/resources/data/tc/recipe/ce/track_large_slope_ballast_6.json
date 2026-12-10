@@ -4,11 +4,11 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:track_slope_ballast"
+      "ingredient": { "item": "tc:track_slope_ballast" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:track_slope_ballast"
+      "ingredient": { "item": "tc:track_slope_ballast" }
     }
   ],
   "result": {

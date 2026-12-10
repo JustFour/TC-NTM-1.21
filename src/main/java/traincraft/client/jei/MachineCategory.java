@@ -11,11 +11,10 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeHolderType;
-import mezz.jei.api.recipe.types.IRecipeType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import mezz.jei.api.recipe.RecipeType;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -27,7 +26,7 @@ import traincraft.production.ProductionRegistry;
 final class MachineCategory implements IRecipeCategory<RecipeHolder<MachineRecipe>> {
 
     final MachineKind kind;
-    private final IRecipeHolderType<MachineRecipe> type;
+    private final RecipeType<RecipeHolder<MachineRecipe>> type;
     private final Component title;
     private final IDrawable background;
     private final IDrawable icon;
@@ -37,9 +36,9 @@ final class MachineCategory implements IRecipeCategory<RecipeHolder<MachineRecip
 
     MachineCategory(MachineKind kind, IGuiHelper helper) {
         this.kind = kind;
-        type = IRecipeHolderType.create(Identifier.fromNamespaceAndPath(Traincraft.MODID, kind.id));
+        type = RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, kind.id));
         title = kind.assembly() ? Component.translatable("jei.tc.assembly_table") : Component.translatable("block.tc." + kind.id);
-        Identifier texture = Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/" + kind.texture + ".png");
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/" + kind.texture + ".png");
         int[] crop = switch (kind) {
             case WORKBENCH -> new int[] {25, 12, 130, 54};
             case HEARTH -> new int[] {30, 12, 110, 64};
@@ -58,7 +57,7 @@ final class MachineCategory implements IRecipeCategory<RecipeHolder<MachineRecip
     }
 
     @Override
-    public IRecipeType<RecipeHolder<MachineRecipe>> getRecipeType() {
+    public RecipeType<RecipeHolder<MachineRecipe>> getRecipeType() {
         return type;
     }
 
@@ -88,10 +87,10 @@ final class MachineCategory implements IRecipeCategory<RecipeHolder<MachineRecip
         int[][] coordinates = kind.coordinates();
         for (MachineRecipe.Input input : recipe.inputs()) {
             builder.addInputSlot(coordinates[input.slot()][0] - originX, coordinates[input.slot()][1] - originY)
-                    .addItemStacks(input.ingredient().items().map(item -> new ItemStack(item, input.count())).toList());
+                    .addItemStacks(java.util.Arrays.stream(input.ingredient().getItems()).map(item -> item.copyWithCount(input.count())).toList());
         }
         builder.addOutputSlot(coordinates[kind.output][0] - originX, coordinates[kind.output][1] - originY)
-                .add(recipe.result().create())
+                .addItemStack(recipe.result().copy())
                 .addRichTooltipCallback((view, tooltip) -> {
                     if (recipe.chance() > 1) tooltip.add(Component.translatable("jei.tc.chance", recipe.chance()));
                     if (recipe.diesel() > 0) tooltip.add(Component.translatable("jei.tc.diesel", recipe.diesel()));
@@ -100,7 +99,7 @@ final class MachineCategory implements IRecipeCategory<RecipeHolder<MachineRecip
 
     /** JEI draws this before the slots; a drawable added in {@code createRecipeExtras} lands on top of them. */
     @Override
-    public void draw(RecipeHolder<MachineRecipe> holder, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+    public void draw(RecipeHolder<MachineRecipe> holder, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
         background.draw(graphics);
         if (progress != null) progress.draw(graphics, (kind == MachineKind.HEARTH ? 79 : 87) - originX, (kind == MachineKind.HEARTH ? 34 : 36) - originY);
     }

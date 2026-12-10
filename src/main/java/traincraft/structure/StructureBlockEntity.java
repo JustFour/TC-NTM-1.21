@@ -7,8 +7,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 public class StructureBlockEntity extends BlockEntity {
 
@@ -49,15 +47,15 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        state = input.getIntOr("state", 0);
-        colour = input.getIntOr("colour", 0xFFFFFF);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        state = input.getInt("state");
+        colour = input.contains("colour", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? input.getInt("colour") : 0xFFFFFF;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         output.putInt("state", state);
         output.putInt("colour", colour);
     }

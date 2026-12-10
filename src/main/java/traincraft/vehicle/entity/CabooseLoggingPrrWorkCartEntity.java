@@ -16,6 +16,11 @@ public class CabooseLoggingPrrWorkCartEntity extends WorkCartEntity {
     }
 
     @Override
+    protected double seatHeight() {
+        return 0.08;
+    }
+
+    @Override
     public VehicleDefinition spec() {
         return VehicleDefinitions.WORK_CABOOSE_LOGGING_PRR;
     }

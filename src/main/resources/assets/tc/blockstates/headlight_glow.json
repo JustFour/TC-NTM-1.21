@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=1": { "model": "tc:block/structure_empty" },
+    "level=2": { "model": "tc:block/structure_empty" },
+    "level=3": { "model": "tc:block/structure_empty" },
+    "level=4": { "model": "tc:block/structure_empty" },
+    "level=5": { "model": "tc:block/structure_empty" },
+    "level=6": { "model": "tc:block/structure_empty" },
+    "level=7": { "model": "tc:block/structure_empty" },
+    "level=8": { "model": "tc:block/structure_empty" },
+    "level=9": { "model": "tc:block/structure_empty" },
+    "level=10": { "model": "tc:block/structure_empty" },
+    "level=11": { "model": "tc:block/structure_empty" },
+    "level=12": { "model": "tc:block/structure_empty" },
+    "level=13": { "model": "tc:block/structure_empty" },
+    "level=14": { "model": "tc:block/structure_empty" },
+    "level=15": { "model": "tc:block/structure_empty" }
+  }
+}

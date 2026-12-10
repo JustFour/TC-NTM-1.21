@@ -1632,6 +1632,27 @@
         "tooltip":  "Cargo: only logs"
     },
     {
+        "entryName":  "nukeFlat",
+        "displayName":  "Special Flat (Gadget)",
+        "trainType":  "freight",
+        "horsePower":  0,
+        "maxSpeed":  0,
+        "mass":  4.5,
+        "fuelConsumption":  0,
+        "waterConsumption":  0,
+        "heatingTime":  0,
+        "accelerationRate":  0,
+        "brakeRate":  0,
+        "tankCapacity":  0,
+        "cargoCapacity":  6,
+        "guiRenderScale":  18,
+        "bogieLocoPosition":  0,
+        "colours":  [
+
+                    ],
+        "tooltip":  "Cargo: NTM Gadget, assembled on the wagon"
+    },
+    {
         "entryName":  "freightClosedRedBrown",
         "displayName":  "Freight Cart Closed RedBrown",
         "trainType":  "freight",
@@ -2271,7 +2292,7 @@
         "heatingTime":  0,
         "accelerationRate":  0,
         "brakeRate":  0,
-        "tankCapacity":  40000,
+        "tankCapacity":  120000,
         "cargoCapacity":  0,
         "guiRenderScale":  18,
         "bogieLocoPosition":  0,

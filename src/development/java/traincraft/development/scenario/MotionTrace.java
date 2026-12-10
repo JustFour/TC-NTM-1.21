@@ -71,7 +71,7 @@ public final class MotionTrace {
         // The renderer's own partial tick, not the tick counter's: this has to be the same number
         // the entity's position is interpolated with, or the trace describes a different frame
         // from the one that was drawn.
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
         // getPosition(partial), not getX(partial): Entity.getX(double) takes a fraction of the
         // bounding box width and returns a point on its side, which has nothing to do with time.
         // Reading it as an interpolated position gave a column that swept a block and a half every

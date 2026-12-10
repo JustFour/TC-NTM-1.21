@@ -4,26 +4,26 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:lime_dye"
+      "ingredient": { "item": "minecraft:lime_dye" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 1
     },
     {
       "slot": 8,
-      "ingredient": "#minecraft:coals",
+      "ingredient": { "tag": "minecraft:coals" },
       "count": 1
     }
   ],

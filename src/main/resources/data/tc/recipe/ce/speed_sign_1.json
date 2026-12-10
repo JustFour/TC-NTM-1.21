@@ -6,8 +6,8 @@
     "I"
   ],
   "key": {
-    "R": "#c:dyes/red",
-    "I": "minecraft:iron_ingot"
+    "R": { "tag": "c:dyes/red" },
+    "I": { "item": "minecraft:iron_ingot" }
   },
   "result": {
     "id": "tc:speed_sign",

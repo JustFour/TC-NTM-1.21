@@ -4,11 +4,11 @@
   "inputs": [
     {
       "slot": 4,
-      "ingredient": "tc:track_slope_gravel"
+      "ingredient": { "item": "tc:track_slope_gravel" }
     },
     {
       "slot": 8,
-      "ingredient": "tc:track_slope_gravel"
+      "ingredient": { "item": "tc:track_slope_gravel" }
     }
   ],
   "result": {

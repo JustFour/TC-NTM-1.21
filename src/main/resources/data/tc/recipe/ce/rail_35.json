@@ -4,7 +4,7 @@
   "inputs": [
     {
       "slot": 3,
-      "ingredient": "tc:track_small_road_crossing_2"
+      "ingredient": { "item": "tc:track_small_road_crossing_2" }
     }
   ],
   "result": {

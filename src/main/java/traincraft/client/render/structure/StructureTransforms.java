@@ -6,7 +6,7 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -16,7 +16,7 @@ import traincraft.Traincraft;
 public final class StructureTransforms extends SimplePreparableReloadListener<Map<String, StructureTransforms.Entry>> {
 
     public static final StructureTransforms INSTANCE = new StructureTransforms();
-    private static final Identifier FILE = Identifier.fromNamespaceAndPath(Traincraft.MODID, "structure_models/transforms.json");
+    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "structure_models/transforms.json");
 
     public record Arm(String model, List<Double> pivot) {}
 

@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:track_large_turn"
+      "ingredient": { "item": "tc:track_large_turn" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:track_large_turn"
+      "ingredient": { "item": "tc:track_large_turn" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:track_large_turn"
+      "ingredient": { "item": "tc:track_large_turn" }
     }
   ],
   "result": {

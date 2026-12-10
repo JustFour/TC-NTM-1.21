@@ -6,8 +6,8 @@
     "TTT"
   ],
   "key": {
-    "T": "minecraft:rail",
-    "B": "minecraft:book"
+    "T": { "item": "minecraft:rail" },
+    "B": { "item": "minecraft:book" }
   },
   "result": {
     "id": "tc:recipe_book",

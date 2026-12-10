@@ -25,7 +25,7 @@ public class Traincraft {
 
     public static final String MODID = "tc";
     public static final net.neoforged.neoforge.common.world.chunk.TicketController CHUNK_TICKETS =
-            new net.neoforged.neoforge.common.world.chunk.TicketController(net.minecraft.resources.Identifier.fromNamespaceAndPath("tc", "locomotives"));
+            new net.neoforged.neoforge.common.world.chunk.TicketController(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tc", "locomotives"));
     public static final Logger LOGGER = LoggerFactory.getLogger("Traincraft");
 
     public Traincraft(IEventBus modBus, ModContainer container) {

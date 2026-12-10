@@ -3,7 +3,7 @@
     "id": "minecraft:emerald"
   },
   "gives": {
-    "id": "tc:graphite",
+    "id": "hbm:ingot_graphite",
     "count": 10
   },
   "max_uses": 12,

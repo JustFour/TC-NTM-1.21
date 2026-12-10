@@ -78,9 +78,8 @@ public final class HarnessReport {
         env.put("guiScale", mc.options.guiScale().get());
         env.put("fov", mc.options.fov().get());
         env.put("renderDistance", mc.options.renderDistance().get());
-        env.put("graphicsPreset", mc.options.graphicsPreset().get().name());
-        env.put("preferredGraphicsBackend", mc.options.preferredGraphicsBackend().get().name());
-        env.put("hudHidden", mc.gui.hud.isHidden());
+        env.put("graphicsPreset", mc.options.graphicsMode().get().name());
+        env.put("hudHidden", mc.options.hideGui);
         root.put("env", env);
 
         List<Map<String, Object>> shotRows = new ArrayList<>();

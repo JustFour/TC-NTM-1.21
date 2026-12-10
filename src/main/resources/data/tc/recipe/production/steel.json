@@ -11,15 +11,15 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:graphite"
+      "ingredient": { "tag": "c:ingots/graphite" }
     }
   ],
   "result": {
-    "id": "tc:steel_ingot"
+    "id": "hbm:ingot_steel"
   },
   "duration": 1000
 }

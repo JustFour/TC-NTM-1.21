@@ -1,6 +1,6 @@
 {
   "wants": {
-    "id": "tc:empty_canister",
+    "id": "hbm:canister_empty",
     "count": 40
   },
   "gives": {

@@ -4,39 +4,39 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:reinforced_plastic"
+      "ingredient": { "item": "tc:reinforced_plastic" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:reinforced_plastic"
+      "ingredient": { "item": "tc:reinforced_plastic" }
     },
     {
       "slot": 2,
-      "ingredient": "tc:reinforced_plastic"
+      "ingredient": { "item": "tc:reinforced_plastic" }
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 4,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 5,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 6,
-      "ingredient": "minecraft:clay_ball"
+      "ingredient": { "item": "minecraft:clay_ball" }
     },
     {
       "slot": 7,
-      "ingredient": "minecraft:clay_ball"
+      "ingredient": { "item": "minecraft:clay_ball" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:clay_ball"
+      "ingredient": { "item": "minecraft:clay_ball" }
     }
   ],
   "result": {

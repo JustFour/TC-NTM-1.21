@@ -4,31 +4,31 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:purple_dye"
+      "ingredient": { "item": "minecraft:purple_dye" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:steel_frame",
+      "ingredient": { "item": "tc:steel_frame" },
       "count": 1
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 3
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:paper",
+      "ingredient": { "item": "minecraft:paper" },
       "count": 2
     },
     {
       "slot": 7,
-      "ingredient": "tc:seats",
+      "ingredient": { "item": "tc:seats" },
       "count": 8
     }
   ],

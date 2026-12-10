@@ -16,6 +16,7 @@ public class TracksBuilderMenu extends FreightMenu {
     public static final int BUTTON_START = 2;
     public static final int BUTTON_STOP = 3;
     public static final int BUTTON_REVERSE = 4;
+    public static final int BUTTON_CHUNK_LOADING = 5;
     public static final int CELL_BUTTONS = 10;
 
     public static final int TEMPLATE_X = 8;
@@ -69,6 +70,12 @@ public class TracksBuilderMenu extends FreightMenu {
             case BUTTON_START -> builder.setStarted(true);
             case BUTTON_STOP -> builder.setStarted(false);
             case BUTTON_REVERSE -> builder.reverse();
+            case BUTTON_CHUNK_LOADING -> {
+                if (!traincraft.TraincraftConfig.CHUNK_LOADING.get()) {
+                    return false;
+                }
+                builder.setChunkLoading(!builder.isChunkLoading());
+            }
             default -> {
                 int cell = id - CELL_BUTTONS;
                 if (cell < 0 || cell >= TracksBuilderEntity.TEMPLATE_CELLS || TracksBuilderEntity.isProfileCell(cell)) {

@@ -4,17 +4,17 @@
   "inputs": [
     {
       "slot": 2,
-      "ingredient": "tc:loco_diesel_gp38dash2",
+      "ingredient": { "item": "tc:loco_diesel_gp38dash2" },
       "count": 1
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/steel",
+      "ingredient": { "tag": "c:plates/steel" },
       "count": 2
     },
     {
       "slot": 5,
-      "ingredient": "tc:steel_cab",
+      "ingredient": { "item": "tc:steel_cab" },
       "count": 4
     }
   ],

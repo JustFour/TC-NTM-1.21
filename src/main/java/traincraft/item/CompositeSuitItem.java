@@ -6,22 +6,25 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 
-import org.jspecify.annotations.Nullable;
 
-public class CompositeSuitItem extends Item {
+public class CompositeSuitItem extends ArmorItem {
 
     private static final int CURE_COST = 5;
 
-    public CompositeSuitItem(Properties properties) {
-        super(properties);
+    public CompositeSuitItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
+        super(material, type, properties);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-        if (!(owner instanceof Player player) || slot == null || !slot.isArmor()) {
+    public void inventoryTick(ItemStack stack, Level world, Entity owner, int inventorySlot, boolean selected) {
+        EquipmentSlot slot = getEquipmentSlot();
+        if (!(world instanceof ServerLevel level) || !(owner instanceof Player player) || player.getItemBySlot(slot) != stack) {
             return;
         }
         switch (slot) {
@@ -43,7 +46,7 @@ public class CompositeSuitItem extends Item {
     }
 
     private void helmet(ItemStack stack, ServerLevel level, Player player) {
-        for (var effect : new net.minecraft.core.Holder[] {MobEffects.POISON, MobEffects.WITHER, MobEffects.BLINDNESS, MobEffects.NAUSEA}) {
+        for (var effect : new net.minecraft.core.Holder[] {MobEffects.POISON, MobEffects.WITHER, MobEffects.BLINDNESS, MobEffects.CONFUSION}) {
             if (player.hasEffect(effect)) {
                 player.removeEffect(effect);
                 stack.hurtAndBreak(CURE_COST, player, EquipmentSlot.HEAD);

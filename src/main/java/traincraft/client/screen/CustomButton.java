@@ -1,21 +1,22 @@
 package traincraft.client.screen;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import traincraft.Traincraft;
 
 public class CustomButton extends AbstractButton {
 
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/custombutton.png");
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "textures/gui/custombutton.png");
 
     private static final int SHEET = 256;
 
-    private final Identifier texture;
+    private final ResourceLocation texture;
     private final int u;
     private final int v;
     private final int hoverU;
@@ -34,7 +35,7 @@ public class CustomButton extends AbstractButton {
     }
 
     public CustomButton(
-            Identifier texture,
+            ResourceLocation texture,
             int x,
             int y,
             int width,
@@ -53,15 +54,16 @@ public class CustomButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
+    public void onPress() {
         action.run();
     }
 
     @Override
-    protected void extractContents(
-            GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+    protected void renderWidget(
+            GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
                 texture,
                 getX(),
                 getY(),
@@ -71,6 +73,7 @@ public class CustomButton extends AbstractButton {
                 height,
                 SHEET,
                 SHEET);
+        RenderSystem.disableBlend();
     }
 
     @Override

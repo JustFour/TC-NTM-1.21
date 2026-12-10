@@ -5,10 +5,10 @@
     "IW"
   ],
   "key": {
-    "O": "#c:dyes/orange",
-    "S": "minecraft:stick",
-    "I": "minecraft:iron_ingot",
-    "W": "#minecraft:planks"
+    "O": { "tag": "c:dyes/orange" },
+    "S": { "item": "minecraft:stick" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "W": { "tag": "minecraft:planks" }
   },
   "result": {
     "id": "tc:owo_yard_switch_stand",

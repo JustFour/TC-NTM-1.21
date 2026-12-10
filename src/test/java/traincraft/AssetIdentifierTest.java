@@ -16,11 +16,14 @@ import java.util.stream.Stream;
 
 class AssetIdentifierTest {
 
-    /** {@code Identifier.fromNamespaceAndPath(<anything>, "some/path.png")}. */
+    /**
+     * {@code ResourceLocation.fromNamespaceAndPath(<anything>, "some/path.png")}, with the
+     * namespace captured when it is a plain literal, so assets from another mod are left alone.
+     */
     private static final Pattern IDENTIFIER =
-            Pattern.compile("fromNamespaceAndPath\\s*\\([^,]+,\\s*\"([^\"]+)\"");
+            Pattern.compile("fromNamespaceAndPath\\s*\\(\\s*(?:\"([^\"]+)\"|[^,]+),\\s*\"([^\"]+)\"");
 
-    /** The game's own rule, from {@code Identifier.assertValidPath}. */
+    /** The game's own rule, from {@code ResourceLocation.isValidPath}. */
     private static final Pattern VALID_PATH = Pattern.compile("[a-z0-9/._-]+");
 
     @Test
@@ -35,7 +38,8 @@ class AssetIdentifierTest {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
                 Matcher matcher = IDENTIFIER.matcher(text);
                 while (matcher.find()) {
-                    String path = matcher.group(1);
+                    String namespace = matcher.group(1);
+                    String path = matcher.group(2);
                     checked++;
                     if (!VALID_PATH.matcher(path).matches()) {
                         problems.add(
@@ -45,6 +49,7 @@ class AssetIdentifierTest {
                                         + "\" has a character the game rejects; identifier paths"
                                         + " are [a-z0-9/._-] only, so the asset has to be renamed");
                     } else if (looksLikeAFile(path)
+                            && (namespace == null || namespace.equals(Traincraft.MODID))
                             && !Files.isRegularFile(resources.resolve(path))) {
                         problems.add(
                                 file.getFileName()

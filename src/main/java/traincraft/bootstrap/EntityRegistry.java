@@ -1,7 +1,6 @@
 package traincraft.bootstrap;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -409,6 +408,7 @@ import traincraft.vehicle.entity.CartSmallFreightEntity;
 import traincraft.vehicle.entity.Minetrain2FreightEntity;
 import traincraft.vehicle.entity.GtngFreightEntity;
 import traincraft.vehicle.entity.FlatCartWoodLogsFreightEntity;
+import traincraft.vehicle.entity.NukeFlatFreightEntity;
 import traincraft.vehicle.entity.ClosedRedBrownFreightEntity;
 import traincraft.vehicle.entity.OpenRedBrownFreightEntity;
 import traincraft.vehicle.entity.WagenDbFreightEntity;
@@ -532,9 +532,7 @@ public final class EntityRegistry {
                                                     RollingStockEntity.HEIGHT)
                                             .clientTrackingRange(8)
                                             .updateInterval(3)
-                                            .build(
-                                                    ResourceKey.create(
-                                                            Registries.ENTITY_TYPE, name)));
+                                            .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Br80LocomotiveEntity>>
             LOCO_STEAM_BR80 =
@@ -548,9 +546,7 @@ public final class EntityRegistry {
                                                     RollingStockEntity.HEIGHT)
                                             .clientTrackingRange(8)
                                             .updateInterval(3)
-                                            .build(
-                                                    ResourceKey.create(
-                                                            Registries.ENTITY_TYPE, name)));
+                                            .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FreightCartYellowEntity>>
             FREIGHT_CART_YELLOW =
@@ -564,9 +560,7 @@ public final class EntityRegistry {
                                                     RollingStockEntity.HEIGHT)
                                             .clientTrackingRange(8)
                                             .updateInterval(3)
-                                            .build(
-                                                    ResourceKey.create(
-                                                            Registries.ENTITY_TYPE, name)));
+                                            .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Br185LocomotiveEntity>>
             LOCO_ELECTRIC_BR185 =
@@ -580,9 +574,7 @@ public final class EntityRegistry {
                                                     RollingStockEntity.HEIGHT)
                                             .clientTrackingRange(8)
                                             .updateInterval(3)
-                                            .build(
-                                                    ResourceKey.create(
-                                                            Registries.ENTITY_TYPE, name)));
+                                            .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Es44LocomotiveEntity>>
             LOCO_DIESEL_ES44 =
@@ -596,9 +588,7 @@ public final class EntityRegistry {
                                                     RollingStockEntity.HEIGHT)
                                             .clientTrackingRange(8)
                                             .updateInterval(3)
-                                            .build(
-                                                    ResourceKey.create(
-                                                            Registries.ENTITY_TYPE, name)));
+                                            .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Sd40LocomotiveEntity>> LOCO_DIESEL_SD40 =
             TYPES.register(
@@ -608,7 +598,7 @@ public final class EntityRegistry {
                                     .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                     .clientTrackingRange(8)
                                     .updateInterval(3)
-                                    .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
+                                    .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Sd70LocomotiveEntity>> LOCO_DIESEL_SD70 =
             TYPES.register(
@@ -618,7 +608,7 @@ public final class EntityRegistry {
                                     .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                     .clientTrackingRange(8)
                                     .updateInterval(3)
-                                    .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
+                                    .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<V60LocomotiveEntity>> LOCO_DIESEL_V60 =
             TYPES.register(
@@ -628,7 +618,7 @@ public final class EntityRegistry {
                                     .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                     .clientTrackingRange(8)
                                     .updateInterval(3)
-                                    .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
+                                    .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BrE69LocomotiveEntity>> LOCO_ELECTRIC_BR_E69 =
             TYPES.register(
@@ -638,7 +628,7 @@ public final class EntityRegistry {
                                     .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                     .clientTrackingRange(8)
                                     .updateInterval(3)
-                                    .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
+                                    .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<E10LocomotiveEntity>> LOCO_ELECTRIC_E10 =
             TYPES.register(
@@ -648,7 +638,7 @@ public final class EntityRegistry {
                                     .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                     .clientTrackingRange(8)
                                     .updateInterval(3)
-                                    .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
+                                    .build(name.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<A4LocomotiveEntity>> LOCO_STEAM_A4 =
             stock("loco_steam_a4", A4LocomotiveEntity::new);
@@ -1820,6 +1810,9 @@ public final class EntityRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<FlatCartWoodLogsFreightEntity>> FREIGHT_FLAT_CART_WOOD_LOGS =
             stock("freight_flat_cart_wood_logs", FlatCartWoodLogsFreightEntity::new);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<NukeFlatFreightEntity>> FREIGHT_NUKE_FLAT =
+            stock("freight_nuke_flat", NukeFlatFreightEntity::new);
+
     public static final DeferredHolder<EntityType<?>, EntityType<ClosedRedBrownFreightEntity>> FREIGHT_CLOSED_RED_BROWN =
             stock("freight_closed_red_brown", ClosedRedBrownFreightEntity::new);
 
@@ -2138,7 +2131,7 @@ public final class EntityRegistry {
                                 .sized(RollingStockEntity.WIDTH, RollingStockEntity.HEIGHT)
                                 .clientTrackingRange(8)
                                 .updateInterval(3)
-                                .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+                                .build(id.toString()));
     }
 
     public static final DeferredHolder<EntityType<?>, EntityType<ZeppelinEntity>> ZEPPELIN = zeppelin("zeppelin", false);
@@ -2147,7 +2140,7 @@ public final class EntityRegistry {
     private static DeferredHolder<EntityType<?>, EntityType<ZeppelinEntity>> zeppelin(String name, boolean twoBalloons) {
         return TYPES.register(name, key -> EntityType.Builder.<ZeppelinEntity>of((type, level) -> new ZeppelinEntity(type, level, twoBalloons), MobCategory.MISC)
                 .sized(twoBalloons ? 2.0F : 3.4F, 0.8F).clientTrackingRange(10).updateInterval(3)
-                .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+                .build(key.toString()));
     }
 
     private EntityRegistry() {}

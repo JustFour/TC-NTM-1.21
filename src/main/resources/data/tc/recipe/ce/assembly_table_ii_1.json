@@ -6,9 +6,9 @@
     "OPO"
   ],
   "key": {
-    "G": "minecraft:gold_ingot",
-    "P": "minecraft:piston",
-    "O": "minecraft:obsidian"
+    "G": { "tag": "c:plates/steel" },
+    "P": { "item": "hbm:motor" },
+    "O": { "tag": "c:plates/steel" }
   },
   "result": {
     "id": "tc:assembly_table_ii",

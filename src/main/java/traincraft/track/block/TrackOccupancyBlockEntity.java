@@ -3,12 +3,11 @@ package traincraft.track.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jspecify.annotations.Nullable;
 
@@ -74,18 +73,18 @@ public class TrackOccupancyBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(ValueInput input) {
-        loadWithComponents(input);
+    public void handleUpdateTag(CompoundTag input, HolderLookup.Provider registries) {
+        loadWithComponents(input, registries);
     }
 
     @Override
-    public void onDataPacket(Connection net, ValueInput input) {
-        loadWithComponents(input);
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         output.putInt("originX", originX);
         output.putInt("originY", originY);
         output.putInt("originZ", originZ);
@@ -96,12 +95,12 @@ public class TrackOccupancyBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        originX = input.getIntOr("originX", 0);
-        originY = input.getIntOr("originY", 0);
-        originZ = input.getIntOr("originZ", 0);
-        bbHeight = input.getDoubleOr("bbHeight", 0.125);
-        type = input.getString("type").orElse(null);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        originX = input.getInt("originX");
+        originY = input.getInt("originY");
+        originZ = input.getInt("originZ");
+        bbHeight = input.contains("bbHeight", Tag.TAG_ANY_NUMERIC) ? input.getDouble("bbHeight") : 0.125;
+        type = input.contains("type", Tag.TAG_STRING) ? input.getString("type") : null;
     }
 }

@@ -6,9 +6,9 @@
     "X$X"
   ],
   "key": {
-    "L": "minecraft:leather_leggings",
-    "$": "#c:dyes/gray",
-    "X": "minecraft:string"
+    "L": { "item": "minecraft:leather_leggings" },
+    "$": { "tag": "c:dyes/gray" },
+    "X": { "item": "minecraft:string" }
   },
   "result": {
     "id": "tc:ticket_man_pants",

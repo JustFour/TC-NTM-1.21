@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     },
     {
       "slot": 6,
-      "ingredient": "tc:track_small_straight"
+      "ingredient": { "item": "tc:track_small_straight" }
     }
   ],
   "result": {

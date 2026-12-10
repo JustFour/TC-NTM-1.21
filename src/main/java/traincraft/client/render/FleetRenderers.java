@@ -365,7 +365,7 @@ public final class FleetRenderers {
         event.registerEntityRenderer(
                 EntityRegistry.TENDER_ER_USSR.get(),
                 context -> new RollingStockRenderer<>(context, "tender_er_ussr", RollingStockRenderer.ported("tenderer_ussr"),
-                        new float[] {0.06F, -0.44F, 0.0F}, new float[] {0.0F, 180.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
+                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.TENDER_C62.get(),
@@ -1959,18 +1959,19 @@ public final class FleetRenderers {
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.FREIGHT_FLAT_CART_WOOD_LOGS.get(),
-                context -> new RollingStockRenderer<>(context, "freight_flat_cart_wood_logs", RollingStockRenderer.ported("flatcartwood2"),
-                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 90.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
+                context -> new RollingStockRenderer<>(context, "freight_flat_cart_wood_logs", RollingStockRenderer.ported("ussr_timber_flat"),
+                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
                         RollingStockRenderer.attachments(List.of()), null));
+        event.registerEntityRenderer(EntityRegistry.FREIGHT_NUKE_FLAT.get(), NukeFlatRenderer::new);
         event.registerEntityRenderer(
                 EntityRegistry.FREIGHT_CLOSED_RED_BROWN.get(),
-                context -> new RollingStockRenderer<>(context, "freight_closed_red_brown", RollingStockRenderer.ported("freightclosed"),
-                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 90.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
+                context -> new RollingStockRenderer<>(context, "freight_closed_red_brown", RollingStockRenderer.ported("ussr_covered_wagon"),
+                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.FREIGHT_OPEN_RED_BROWN.get(),
-                context -> new RollingStockRenderer<>(context, "freight_open_red_brown", RollingStockRenderer.ported("freightopen2"),
-                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 90.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
+                context -> new RollingStockRenderer<>(context, "freight_open_red_brown", RollingStockRenderer.ported("ussr_gondola"),
+                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.FREIGHT_WAGEN_DB.get(),
@@ -2274,8 +2275,8 @@ public final class FleetRenderers {
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.TANK_TANK_WAGON_GREY.get(),
-                context -> new RollingStockRenderer<>(context, "tank_tank_wagon_grey", RollingStockRenderer.ported("tankwagon2"),
-                        new float[] {0.0F, -0.32F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
+                context -> new RollingStockRenderer<>(context, "tank_tank_wagon_grey", RollingStockRenderer.ported("ussr_tank_wagon"),
+                        new float[] {0.0F, -0.44F, 0.0F}, new float[] {0.0F, 0.0F, 0.0F}, new float[] {1.0F, 1.0F, 1.0F},
                         RollingStockRenderer.attachments(List.of()), null));
         event.registerEntityRenderer(
                 EntityRegistry.TANK_TANK_CART_LAVA.get(),

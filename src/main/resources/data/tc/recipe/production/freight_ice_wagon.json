@@ -4,22 +4,22 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:wooden_bogie",
+      "ingredient": { "item": "tc:wooden_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:iron_frame",
+      "ingredient": { "item": "tc:iron_frame" },
       "count": 1
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 2
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:snowball",
+      "ingredient": { "item": "minecraft:snowball" },
       "count": 9
     }
   ],

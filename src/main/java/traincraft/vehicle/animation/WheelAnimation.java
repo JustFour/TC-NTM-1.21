@@ -10,6 +10,12 @@ public final class WheelAnimation {
         step = signedDistance * 0.1;
     }
 
+    /** Turns the wheels by this many radians over the next tick: for models whose wheels roll true to the track. */
+    public void roll(double angleStep) {
+        angle = Math.IEEEremainder(angle + step, Math.PI * 2);
+        step = angleStep;
+    }
+
     public float sample(float partialTick) {
         return (float) (angle + step * Math.clamp(partialTick, 0, 1));
     }

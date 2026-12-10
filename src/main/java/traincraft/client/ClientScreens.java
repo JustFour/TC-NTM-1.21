@@ -17,26 +17,26 @@ public final class ClientScreens {
     private ClientScreens() {}
 
     public static void openLantern(BlockPos pos, int colour) {
-        Minecraft.getInstance().gui.setScreen(new LanternScreen(pos, colour));
+        Minecraft.getInstance().setScreen(new LanternScreen(pos, colour));
     }
 
     public static void openCoupling(RollingStockEntity stock) {
-        Minecraft.getInstance().gui.setScreen(new CouplingScreen(stock));
+        Minecraft.getInstance().setScreen(new CouplingScreen(stock));
     }
 
     public static void openLivery(RollingStockEntity stock) {
-        Minecraft.getInstance().gui.setScreen(new LiveryScreen(stock));
+        Minecraft.getInstance().setScreen(new LiveryScreen(stock));
     }
 
     public static void openEngineNumber(RollingStockEntity stock) {
-        Minecraft.getInstance().gui.setScreen(new EngineNumberScreen(stock));
+        Minecraft.getInstance().setScreen(new EngineNumberScreen(stock));
     }
 
     public static void openAdminBook(String data) {
-        Minecraft.getInstance().gui.setScreen(new AdminBookScreen(data));
+        Minecraft.getInstance().setScreen(new AdminBookScreen(data));
     }
 
     public static void openRecipeBook(RecipeBookPayload payload) {
-        Minecraft.getInstance().gui.setScreen(new RecipeBookScreen(payload));
+        Minecraft.getInstance().setScreen(new RecipeBookScreen(payload));
     }
 }

@@ -4,23 +4,23 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 4,
-      "ingredient": "#minecraft:planks"
+      "ingredient": { "tag": "minecraft:planks" }
     },
     {
       "slot": 5,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 7,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     }
   ],
   "result": {

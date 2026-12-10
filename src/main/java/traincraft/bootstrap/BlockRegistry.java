@@ -19,8 +19,7 @@ public final class BlockRegistry {
             BLOCKS.registerBlock(
                     "tc_rail",
                     TrackBlock::new,
-                    () ->
-                            BlockBehaviour.Properties.of()
+                     BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
                                     .strength(1.0F)
                                     .sound(SoundType.METAL)
@@ -35,8 +34,7 @@ public final class BlockRegistry {
             BLOCKS.registerBlock(
                     "tc_rail_gag",
                     TrackOccupancyBlock::new,
-                    () ->
-                            BlockBehaviour.Properties.of()
+                     BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
                                     .strength(1.0F)
                                     .sound(SoundType.METAL)

@@ -6,12 +6,12 @@
     " ST"
   ],
   "key": {
-    "G": "#c:dyes/green",
-    "B": "#c:dyes/blue",
-    "R": "#c:dyes/red",
-    "I": "minecraft:iron_ingot",
-    "S": "minecraft:string",
-    "T": "minecraft:stick"
+    "G": { "tag": "c:dyes/green" },
+    "B": { "tag": "c:dyes/blue" },
+    "R": { "tag": "c:dyes/red" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "S": { "item": "minecraft:string" },
+    "T": { "item": "minecraft:stick" }
   },
   "result": {
     "id": "tc:paintbrush",

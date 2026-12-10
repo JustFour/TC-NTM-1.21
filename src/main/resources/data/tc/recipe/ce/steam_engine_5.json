@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 1,
-      "ingredient": "tc:steel_chimney"
+      "ingredient": { "item": "tc:steel_chimney" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:firebox"
+      "ingredient": { "item": "tc:firebox" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:boiler"
+      "ingredient": { "item": "tc:boiler" }
     }
   ],
   "result": {

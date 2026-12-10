@@ -32,6 +32,13 @@ This is a port of Traincraft to NeoForge by Mateusz Woźniak. Traincraft was ori
 [[dependencies.${mod_id}]]
     modId="jei"
     type="optional"
-    versionRange="[30,)"
+    versionRange="[19,20)"
     ordering="AFTER"
     side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="hbm"
+    type="required"
+    versionRange="[1.0.8,)"
+    ordering="AFTER"
+    side="BOTH"

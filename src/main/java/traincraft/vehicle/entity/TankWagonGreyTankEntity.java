@@ -32,6 +32,11 @@ public class TankWagonGreyTankEntity extends TankCartEntity {
 
     @Override
     public float optimalDistance(RollingStockEntity other) {
-        return 1.54F;
+        return 1.77F;
+    }
+
+    @Override
+    protected double wheelRadius() {
+        return 3.3 / 16; // the remade ЦНИИ-Х3 bogie's wheels
     }
 }

@@ -20,7 +20,7 @@ public class Chme3LocomotiveEntity extends DieselLocomotiveEntity {
 
     private static final Exhaust EXHAUST =
             new Exhaust(
-                    ParticleTypes.SMOKE, 4, new double[][] {{0.6, 1.55, 0.0}},
+                    ParticleTypes.SMOKE, 4, new double[][] {{-0.19, 0.95, -0.1}},
                     ParticleTypes.POOF, 0, new double[][] {});
 
     public Chme3LocomotiveEntity(EntityType<? extends Chme3LocomotiveEntity> type, Level level) {
@@ -64,6 +64,9 @@ public class Chme3LocomotiveEntity extends DieselLocomotiveEntity {
     @Override
     protected Vec3 getPassengerAttachmentPoint(
             Entity passenger, EntityDimensions dimensions, float scale) {
-        return new Vec3(0.0, driverFeetOffset(passenger, 0.35), 0.0);
+        // on the right-hand crew seat of the cab (model x = -6.4, z = +4.5 px; the cushion top is 14.7 px, and the
+        // seat point is 0.38 above what the rider sits on)
+        double side = Math.toRadians(getYRot());
+        return driverSeat(passenger, 0.9, 0.53).add(Math.cos(side) * 0.28, 0.0, Math.sin(side) * 0.28);
     }
 }

@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:ender_pearl"
+      "ingredient": { "item": "minecraft:ender_pearl" }
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:blaze_rod"
+      "ingredient": { "item": "minecraft:blaze_rod" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:blaze_rod"
+      "ingredient": { "item": "minecraft:blaze_rod" }
     }
   ],
   "result": {

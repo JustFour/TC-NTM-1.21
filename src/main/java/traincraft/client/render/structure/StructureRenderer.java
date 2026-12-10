@@ -2,19 +2,14 @@ package traincraft.client.render.structure;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-
-import org.jspecify.annotations.Nullable;
 
 import traincraft.structure.ContainerBlockEntity;
 import traincraft.structure.GeneratorBlockEntity;
@@ -23,7 +18,7 @@ import traincraft.structure.StructureBlock;
 import traincraft.structure.StructureBlockEntity;
 import traincraft.structure.StructureRegistry;
 
-public class StructureRenderer<T extends BlockEntity> implements BlockEntityRenderer<T, StructureRenderState> {
+public class StructureRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
 
     private static final float WIG_WAG_STEP = 1.75F;
     private static final float WIG_WAG_LIMIT = 20.0F;
@@ -31,23 +26,21 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
     public StructureRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
-    public StructureRenderState createRenderState() {
-        return new StructureRenderState();
-    }
-
-    @Override
     public AABB getRenderBoundingBox(T blockEntity) {
         return new AABB(blockEntity.getBlockPos()).inflate(2.0, 3.0, 2.0);
     }
 
     @Override
-    public void extractRenderState(T entity, StructureRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
-        BlockEntityRenderer.super.extractRenderState(entity, state, partialTicks, cameraPosition, breakProgress);
+    public boolean shouldRenderOffScreen(T entity) {
+        // NeoForge still frustum-tests the bounds when the owner section is not visible.
+        return true;
+    }
+
+    private static StructureRenderState capture(BlockEntity entity, float partialTicks) {
+        StructureRenderState state = new StructureRenderState();
         BlockState blockState = entity.getBlockState();
         state.name = BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).getPath();
         state.facing = blockState.hasProperty(StructureBlock.FACING) ? blockState.getValue(StructureBlock.FACING).getSerializedName() : "south";
-        state.key = "default";
-        state.colour = -1;
         boolean powered = blockState.hasProperty(BlockStateProperties.POWERED) && blockState.getValue(BlockStateProperties.POWERED);
         long time = entity.getLevel() == null ? 0 : entity.getLevel().getGameTime();
         float ticks = time + partialTicks;
@@ -68,8 +61,7 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
         if (entity instanceof ContainerBlockEntity container) {
             state.key = ContainerBlockEntity.COLOURS[container.colour()];
         } else if (entity instanceof GeneratorBlockEntity generator) {
-            state.spinning = generator.spinning();
-            state.spin = state.spinning ? ticks * (generator.kind() == GeneratorBlockEntity.Kind.WIND_MILL ? 2.0F : 4.0F) : 0.0F;
+            state.spin = generator.spinning() ? ticks * (generator.kind() == GeneratorBlockEntity.Kind.WIND_MILL ? 2.0F : 4.0F) : 0.0F;
         } else if (entity instanceof StructureBlockEntity structure) {
             if (state.name.equals("speed_sign")) {
                 state.key = Integer.toString(structure.state());
@@ -78,14 +70,17 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
                 state.colour = 0xFF000000 | structure.colour();
             }
         }
+        return state;
     }
 
     @Override
-    public void submit(StructureRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        submit(state.name, state.facing, state.key, state.colour, state.spin, state.arm, state.lightCoords, poseStack, collector);
+    public void render(T entity, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        StructureRenderState state = capture(entity, partialTicks);
+        renderModel(state.name, state.facing, state.key, state.colour, state.spin, state.arm, light, overlay, poseStack, buffers);
     }
 
-    public static void submit(String name, String facing, String key, int colour, float spin, float arm, int light, PoseStack poseStack, SubmitNodeCollector collector) {
+    static void renderModel(String name, String facing, String key, int colour, float spin, float arm,
+            int light, int overlay, PoseStack poseStack, MultiBufferSource buffers) {
         StructureTransforms.Entry entry = StructureTransforms.INSTANCE.get(name);
         String texture = entry.textures().getOrDefault(key, entry.textures().getOrDefault("default", entry.textures().values().iterator().next()));
         int tint = entry.tint() != null ? 0xFF000000 | entry.tint() : colour;
@@ -103,7 +98,7 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
             model = entry.models().values().iterator().next();
         }
         if (model != null) {
-            StructurePose.model(poseStack, collector, model, texture, light, -1);
+            StructurePose.model(poseStack, buffers, model, texture, light, overlay);
         }
         if (entry.arms() != null) {
             for (StructureTransforms.Arm armModel : entry.arms().values()) {
@@ -114,7 +109,7 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
                 poseStack.translate(px, py, pz);
                 poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(arm));
                 poseStack.translate(-px, -py, -pz);
-                StructurePose.model(poseStack, collector, armModel.model(), texture, light, -1);
+                StructurePose.model(poseStack, buffers, armModel.model(), texture, light, overlay);
                 poseStack.popPose();
             }
         }
@@ -122,7 +117,7 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
             poseStack.pushPose();
             StructurePose.apply(poseStack, entry.objOps());
             for (var obj : entry.obj().entrySet()) {
-                StructurePose.obj(poseStack, collector, obj.getKey(), obj.getValue(), light, tint);
+                StructurePose.obj(poseStack, buffers, obj.getKey(), obj.getValue(), light, overlay, tint);
             }
             poseStack.popPose();
         }
@@ -134,7 +129,7 @@ public class StructureRenderer<T extends BlockEntity> implements BlockEntityRend
                 StructurePose.apply(poseStack, perFacing);
             }
             poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-spin));
-            StructurePose.obj(poseStack, collector, entry.wheel().obj(), entry.textures().values().iterator().next(), light, 0xFF000000 | entry.wheel().tint());
+            StructurePose.obj(poseStack, buffers, entry.wheel().obj(), entry.textures().values().iterator().next(), light, overlay, 0xFF000000 | entry.wheel().tint());
             poseStack.popPose();
         }
     }

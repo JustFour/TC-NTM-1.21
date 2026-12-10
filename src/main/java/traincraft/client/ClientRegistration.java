@@ -1,10 +1,10 @@
 package traincraft.client;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -30,15 +30,13 @@ import traincraft.client.screen.LocomotiveScreen;
 @EventBusSubscriber(modid = Traincraft.MODID, value = Dist.CLIENT)
 public final class ClientRegistration {
 
-    private static final Identifier OBJ_MODELS =
-            Identifier.fromNamespaceAndPath(Traincraft.MODID, "obj_models");
-
     private ClientRegistration() {}
 
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(BlockEntityRegistry.TC_RAIL.get(), TrackRenderer::new);
         event.registerBlockEntityRenderer(traincraft.structure.StructureRegistry.STRUCTURE.get(), traincraft.client.render.structure.StructureRenderer::new);
+        event.registerBlockEntityRenderer(traincraft.structure.StructureRegistry.OVERHEAD_WIRE_TYPE.get(), traincraft.client.render.structure.MastRenderer::new);
         event.registerBlockEntityRenderer(traincraft.structure.StructureRegistry.GENERATOR.get(), traincraft.client.render.structure.StructureRenderer::new);
         event.registerBlockEntityRenderer(traincraft.structure.StructureRegistry.CONTAINER.get(), traincraft.client.render.structure.StructureRenderer::new);
         event.registerEntityRenderer(EntityRegistry.ZEPPELIN.get(), traincraft.client.render.structure.ZeppelinRenderer::new);
@@ -73,7 +71,7 @@ public final class ClientRegistration {
                         new RollingStockRenderer<>(
                                 context,
                                 "freightcart",
-                                net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                                         Traincraft.MODID, "textures/ported/freightcart.png"),
                                 new float[] {0.0F, -0.32F, 0.0F},
                                 new float[] {0.0F, 0.0F, 0.0F},
@@ -96,6 +94,7 @@ public final class ClientRegistration {
         event.register(MenuRegistry.FREIGHT.get(), FreightScreen<FreightMenu>::new);
         event.register(MenuRegistry.TENDER.get(), traincraft.client.screen.TenderScreen::new);
         event.register(MenuRegistry.TANK.get(), traincraft.client.screen.TankScreen::new);
+        event.register(MenuRegistry.NUKE_FLAT.get(), traincraft.client.screen.NukeFlatScreen::new);
         event.register(MenuRegistry.WORK_CART.get(), traincraft.client.screen.WorkCartScreen::new);
         event.register(MenuRegistry.TRACKS_BUILDER.get(), traincraft.client.screen.TracksBuilderScreen::new);
         event.register(MenuRegistry.ZEPPELIN.get(), traincraft.client.screen.ZeppelinScreen::new);
@@ -103,32 +102,28 @@ public final class ClientRegistration {
     }
 
     @SubscribeEvent
-    static void onRegisterSpecialModelRenderers(net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) {
-        event.register(traincraft.client.render.structure.StructureSpecialRenderer.ID, traincraft.client.render.structure.StructureSpecialRenderer.Unbaked.MAP_CODEC);
-    }
-
-    @SubscribeEvent
-    static void onRegisterFluidModels(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) {
+    static void onRegisterClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (String name : traincraft.structure.StructureRegistry.MODEL_BLOCKS) {
+            event.registerItem(traincraft.client.render.structure.StructureSpecialRenderer.INSTANCE,
+                    traincraft.structure.StructureRegistry.ITEMS.get(name).get());
+        }
         for (var entry : new traincraft.structure.FluidRegistry.Entry[] {traincraft.structure.FluidRegistry.DIESEL, traincraft.structure.FluidRegistry.REFINED_FUEL}) {
             String name = entry.source().getId().getPath();
-            event.register(new net.minecraft.client.renderer.block.FluidModel.Unbaked(
-                    new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath(Traincraft.MODID, "block/" + name)),
-                    new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath(Traincraft.MODID, "block/" + name + "_flow")),
-                    null, (net.neoforged.neoforge.client.fluid.FluidTintSource) null), entry.source(), entry.flowing());
+            event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+                @Override public ResourceLocation getStillTexture() {
+                    return ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "block/" + name);
+                }
+                @Override public ResourceLocation getFlowingTexture() {
+                    return ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "block/" + name + "_flow");
+                }
+            }, entry.type().get());
         }
     }
 
     @SubscribeEvent
-    static void onAddReloadListeners(AddClientReloadListenersEvent event) {
-        // Every listener needs an Identifier key in 26.2. With no declared dependency this runs
-        // after the vanilla listeners, which is what we want -- the meshes are independent of
-        // the texture atlas.
-        event.addListener(OBJ_MODELS, ObjMeshManager.INSTANCE);
-        event.addListener(
-                Identifier.fromNamespaceAndPath(Traincraft.MODID, "vehicle_models"),
-                traincraft.client.render.models.VehicleModels.INSTANCE);
-        event.addListener(
-                Identifier.fromNamespaceAndPath(Traincraft.MODID, "structure_models"),
-                traincraft.client.render.structure.StructureTransforms.INSTANCE);
+    static void onAddReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(ObjMeshManager.INSTANCE);
+        event.registerReloadListener(traincraft.client.render.models.VehicleModels.INSTANCE);
+        event.registerReloadListener(traincraft.client.render.structure.StructureTransforms.INSTANCE);
     }
 }

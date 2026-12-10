@@ -6,8 +6,8 @@
     "I "
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "C": "#c:ingots/copper"
+    "I": { "tag": "c:ingots/steel" },
+    "C": { "tag": "c:wires/red_copper" }
   },
   "result": {
     "id": "tc:overhead_wire",

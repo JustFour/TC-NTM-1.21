@@ -104,6 +104,13 @@ public final class MenuRegistry {
                                         return null;
                                     }));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<traincraft.vehicle.inventory.NukeFlatMenu>> NUKE_FLAT =
+            TYPES.register("nuke_flat", () -> IMenuTypeExtension.create((containerId, inventory, buffer) ->
+                    inventory.player.level().getEntity(buffer.readVarInt())
+                                    instanceof traincraft.vehicle.entity.NukeFlatFreightEntity wagon
+                            ? new traincraft.vehicle.inventory.NukeFlatMenu(containerId, inventory, wagon)
+                            : null));
+
     public static final DeferredHolder<MenuType<?>, MenuType<WorkCartMenu>> WORK_CART =
             TYPES.register(
                     "work_cart",

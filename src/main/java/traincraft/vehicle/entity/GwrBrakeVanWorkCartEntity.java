@@ -16,6 +16,11 @@ public class GwrBrakeVanWorkCartEntity extends WorkCartEntity {
     }
 
     @Override
+    protected double seatHeight() {
+        return 0.37;
+    }
+
+    @Override
     public VehicleDefinition spec() {
         return VehicleDefinitions.WORK_GWR_BRAKE_VAN;
     }

@@ -4,11 +4,11 @@
   "inputs": [
     {
       "slot": 4,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     },
     {
       "slot": 7,
-      "ingredient": "tc:track_medium_straight"
+      "ingredient": { "item": "tc:track_medium_straight" }
     }
   ],
   "result": {

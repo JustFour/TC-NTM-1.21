@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -20,7 +19,7 @@ import traincraft.track.TrackPlacer;
 import traincraft.track.TrackType;
 import traincraft.track.block.TrackBlockEntity;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 public class TrackItem extends Item {
 
@@ -145,11 +144,10 @@ public class TrackItem extends Item {
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
-            TooltipDisplay display,
-            Consumer<Component> lines,
+            List<Component> lines,
             TooltipFlag flag) {
         // The footprint, because it is the thing a player needs to know before clicking: a very
         // large turn wants a hundred blocks of clear ground and refuses politely if it has less.
-        lines.accept(Component.literal(type.tooltip()).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal(type.tooltip()).withStyle(ChatFormatting.GRAY));
     }
 }

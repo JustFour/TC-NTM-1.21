@@ -10,9 +10,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -23,7 +22,7 @@ import traincraft.Traincraft;
 /** CE's {@code PacketAdminBookClient}: browse a folder, open an entry, or {@code 0:} clone and {@code 1:} delete one. */
 public record AdminBookRequestPayload(String id) implements CustomPacketPayload {
 
-    public static final Type<AdminBookRequestPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "admin_book_request"));
+    public static final Type<AdminBookRequestPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "admin_book_request"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, AdminBookRequestPayload> CODEC =
             StreamCodec.composite(ByteBufCodecs.STRING_UTF8, AdminBookRequestPayload::id, AdminBookRequestPayload::new);
@@ -34,7 +33,7 @@ public record AdminBookRequestPayload(String id) implements CustomPacketPayload 
     }
 
     public static void handle(AdminBookRequestPayload payload, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player) || !player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+        if (!(context.player() instanceof ServerPlayer player) || !player.hasPermissions(2)) {
             return;
         }
         String id = payload.id();

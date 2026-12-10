@@ -9,7 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.Traincraft;
 import traincraft.network.LocomotiveActionPayload;
@@ -21,11 +21,7 @@ import traincraft.vehicle.entity.ZeppelinEntity;
 @EventBusSubscriber(modid = Traincraft.MODID, value = Dist.CLIENT)
 public final class KeyBindings {
 
-    /** 26.2 identifies a controls-screen category by Identifier, not by translation key. */
-    public static final KeyMapping.Category CATEGORY =
-            new KeyMapping.Category(
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(
-                            Traincraft.MODID, "traincraft"));
+    public static final String CATEGORY = "key.category.tc.traincraft";
 
     public static final KeyMapping OPEN_MENU =
             new KeyMapping(
@@ -53,32 +49,44 @@ public final class KeyBindings {
     public static final KeyMapping BOMB =
             new KeyMapping("key.traincraft.bomb", InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
 
+    public static final KeyMapping LIGHTS =
+            new KeyMapping("key.traincraft.lights", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
+
+    /** C would be the natural key, but NTM's jetpack and vanilla's hotbar save both have it. */
+    public static final KeyMapping CRUISE =
+            new KeyMapping("key.traincraft.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_Z, CATEGORY);
+
     private KeyBindings() {}
 
     @SubscribeEvent
     static void register(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CATEGORY);
         event.register(OPEN_MENU);
         event.register(HORN);
         event.register(UP);
         event.register(DOWN);
         event.register(IDLE);
         event.register(BOMB);
+        event.register(LIGHTS);
+        event.register(CRUISE);
     }
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.gui.screen() != null) {
+        if (minecraft.player == null || minecraft.screen != null) {
             return;
         }
         // consumeClick, not isDown: a press opens the menu once, and the menu that opens must not
         // see the key still held and close itself again on the next tick.
         while (OPEN_MENU.consumeClick()) {
             if (minecraft.player.getVehicle() instanceof LocomotiveEntity loco) {
-                ClientPacketDistributor.sendToServer(
+                PacketDistributor.sendToServer(
                         new LocomotiveActionPayload(
                                 loco.getId(), LocomotiveActionPayload.ACTION_OPEN_MENU));
+            } else if (minecraft.player.getVehicle() instanceof traincraft.vehicle.entity.FreightEntity freight) {
+                PacketDistributor.sendToServer(
+                        new LocomotiveActionPayload(
+                                freight.getId(), LocomotiveActionPayload.ACTION_OPEN_MENU));
             } else if (minecraft.player.getVehicle() instanceof RollingStockEntity stock) {
                 // Stock with no container of its own has nothing for the server to open, so the
                 // couplings are shown straight away; the toggle itself is still checked there.
@@ -98,9 +106,22 @@ public final class KeyBindings {
         while (BOMB.consumeClick()) {
             zeppelinKey(minecraft, ZeppelinEntity.KEY_BOMB);
         }
+        while (CRUISE.consumeClick()) {
+            if (minecraft.player.getVehicle() instanceof LocomotiveEntity loco) {
+                PacketDistributor.sendToServer(
+                        new LocomotiveActionPayload(loco.getId(), LocomotiveActionPayload.ACTION_CRUISE));
+            }
+        }
+        while (LIGHTS.consumeClick()) {
+            if (minecraft.player.getVehicle() instanceof LocomotiveEntity loco) {
+                PacketDistributor.sendToServer(
+                        new LocomotiveActionPayload(
+                                loco.getId(), LocomotiveActionPayload.ACTION_LIGHTS));
+            }
+        }
         while (HORN.consumeClick()) {
             if (minecraft.player.getVehicle() instanceof LocomotiveEntity loco) {
-                ClientPacketDistributor.sendToServer(
+                PacketDistributor.sendToServer(
                         new LocomotiveActionPayload(
                                 loco.getId(), LocomotiveActionPayload.ACTION_HORN));
             }
@@ -109,7 +130,7 @@ public final class KeyBindings {
 
     private static void zeppelinKey(Minecraft minecraft, int key) {
         if (minecraft.player.getVehicle() instanceof ZeppelinEntity zeppelin) {
-            ClientPacketDistributor.sendToServer(new LocomotiveKeyPayload(zeppelin.getId(), key, true));
+            PacketDistributor.sendToServer(new LocomotiveKeyPayload(zeppelin.getId(), key, true));
         }
     }
 }

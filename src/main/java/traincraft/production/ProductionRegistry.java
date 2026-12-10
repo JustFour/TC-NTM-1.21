@@ -25,20 +25,25 @@ public final class ProductionRegistry {
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, "tc");
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "tc");
     public static final DeferredHolder<RecipeType<?>, RecipeType<MachineRecipe>> RECIPE_TYPE = RECIPE_TYPES.register("machine", () -> new RecipeType<>() {});
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachineRecipe>> SERIALIZER = SERIALIZERS.register("machine", () -> new RecipeSerializer<>(MachineRecipe.CODEC, ByteBufCodecs.fromCodecWithRegistries(MachineRecipe.CODEC.codec())));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachineRecipe>> SERIALIZER = SERIALIZERS.register("machine", () -> new RecipeSerializer<MachineRecipe>() {
+        private final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, MachineRecipe> stream =
+                ByteBufCodecs.fromCodecWithRegistries(MachineRecipe.CODEC.codec());
+         public com.mojang.serialization.MapCodec<MachineRecipe> codec() { return MachineRecipe.CODEC; }
+         public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, MachineRecipe> streamCodec() { return stream; }
+    });
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineBlockEntity>> MACHINE;
     static {
         for (MachineKind kind : MachineKind.values()) {
             var block = BlockRegistry.BLOCKS.registerBlock(kind.id, properties -> new MachineBlock(kind, properties),
-                    () -> net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(3.5F).noOcclusion());
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(3.5F).noOcclusion());
             BLOCKS.put(kind, block);
-            ITEMS.put(kind.id, ItemRegistry.ITEMS.register(kind.id, id -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id)))));
+            ITEMS.put(kind.id, ItemRegistry.ITEMS.register(kind.id, id -> new BlockItem(block.get(), new Item.Properties())));
         }
         for (String name : new String[] {"steel_ingot", "coal_dust", "graphite", "raw_plastic", "fine_copper_wire", "electronic_circuit", "controls", "bogie", "steel_frame", "steel_cab", "transformer", "electric_motor", "firebox", "diesel", "refined_fuel", "empty_canister", "steel_chimney", "piston", "camshaft", "cylinder", "diesel_engine", "generator", "transmission", "boiler", "iron_boiler", "iron_firebox", "iron_chimney", "iron_bogie", "iron_frame", "iron_cab", "wooden_bogie", "wooden_frame", "wooden_cab", "seats"}) {
-            ITEMS.put(name, ItemRegistry.ITEMS.register(name, id -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)))));
+            ITEMS.put(name, ItemRegistry.ITEMS.register(name, id -> new Item(new Item.Properties())));
         }
-        MACHINE = BlockEntityRegistry.TYPES.register("machine", () -> new BlockEntityType<>(MachineBlockEntity::new,
-                Set.copyOf(BLOCKS.values().stream().map(DeferredHolder::get).toList())));
+        MACHINE = BlockEntityRegistry.TYPES.register("machine", () -> BlockEntityType.Builder.of(MachineBlockEntity::new,
+                BLOCKS.values().stream().map(DeferredHolder::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     }
     public static Item item(String id) { return ITEMS.get(id).get(); }
     public static void register(IEventBus bus) {

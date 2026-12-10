@@ -19,7 +19,7 @@ public class ZeppelinMenu extends AbstractContainerMenu {
         addSlot(new Slot(zeppelin, ZeppelinEntity.FUEL_SLOT, 8, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return playerInventory.player.level().fuelValues().burnDuration(stack) > 0;
+                return stack.getBurnTime(null) > 0;
             }
         });
         for (int slot = 1; slot < ZeppelinEntity.SLOTS; slot++) {

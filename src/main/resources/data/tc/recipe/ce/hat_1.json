@@ -6,9 +6,9 @@
     "#X#"
   ],
   "key": {
-    "X": "#c:dyes/blue",
-    "$": "minecraft:leather_helmet",
-    "#": "minecraft:string"
+    "X": { "tag": "c:dyes/blue" },
+    "$": { "item": "minecraft:leather_helmet" },
+    "#": { "item": "minecraft:string" }
   },
   "result": {
     "id": "tc:hat",

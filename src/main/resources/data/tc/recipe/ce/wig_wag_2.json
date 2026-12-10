@@ -4,23 +4,23 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 1,
-      "ingredient": "minecraft:lever"
+      "ingredient": { "item": "minecraft:lever" }
     },
     {
       "slot": 2,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 4,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     },
     {
       "slot": 7,
-      "ingredient": "#c:ingots/iron"
+      "ingredient": { "tag": "c:ingots/iron" }
     }
   ],
   "result": {

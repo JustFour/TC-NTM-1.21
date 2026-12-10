@@ -20,8 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
@@ -52,6 +51,15 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PARKING_BRAKE =
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.BOOLEAN);
+    /** The autopilot's target speed in km/h; below zero it is off. */
+    private static final EntityDataAccessor<Integer> CRUISE =
+            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.INT);
+    /** The headlight switch. */
+    private static final EntityDataAccessor<Boolean> LIGHTS =
+            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Whether the model's +x end led the last time it moved; otherwise the -x end leads, as when going forward. */
+    private static final EntityDataAccessor<Boolean> LEADS_PLUS_X =
+            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CAN_BE_PULLED =
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> MAX_SPEED =
@@ -63,6 +71,9 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
     private static final EntityDataAccessor<Integer> CARTS_PULLED =
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> MASS_PULLED =
+            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.FLOAT);
+    /** The heaviest train, in the same units, that the locomotives in this one can still get moving. */
+    private static final EntityDataAccessor<Float> MAX_PULL =
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SPEED_SLOW_DOWN =
             SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.FLOAT);
@@ -111,12 +122,16 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         builder.define(SPEED_KMH, 0);
         builder.define(ENGINE_ON, startsLit());
         builder.define(PARKING_BRAKE, false);
+        builder.define(LIGHTS, false);
+        builder.define(CRUISE, -1);
+        builder.define(LEADS_PLUS_X, false);
         builder.define(CAN_BE_PULLED, false);
         builder.define(MAX_SPEED, (float) spec().maxSpeed());
         builder.define(OVERHEAT_LEVEL, 0);
         builder.define(HEAT_STATE, HeatState.COLD.ordinal());
         builder.define(CARTS_PULLED, 0);
         builder.define(MASS_PULLED, 0.0F);
+        builder.define(MAX_PULL, 0.0F);
         builder.define(SPEED_SLOW_DOWN, 0.0F);
         builder.define(ACCEL_SLOW_DOWN, 0.0F);
         builder.define(BRAKE_SLOW_DOWN, 0.0F);
@@ -129,6 +144,15 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
 
     public float getMassPulled() {
         return entityData.get(MASS_PULLED);
+    }
+
+    public float maxPull() {
+        return entityData.get(MAX_PULL);
+    }
+
+    /** A train too heavy for its locomotives to start. */
+    public boolean overloaded() {
+        return getCartsPulled() > 0 && maxPull() > 0.0F && getMassPulled() > maxPull();
     }
 
     public float getSpeedSlowDown() {
@@ -172,6 +196,116 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
 
     public void setEngineOn(boolean on) {
         entityData.set(ENGINE_ON, on);
+    }
+
+    // --- Autopilot ----------------------------------------------------------------------------
+
+    /** How far each press of the throttle keys moves the autopilot's target, in km/h. */
+    public static final int CRUISE_STEP = 5;
+
+    public boolean cruising() {
+        return entityData.get(CRUISE) >= 0;
+    }
+
+    /** The speed the autopilot holds, in km/h. */
+    public int cruiseTarget() {
+        return Math.max(0, entityData.get(CRUISE));
+    }
+
+    /** Engages at the speed it is doing, to the nearest step, or lets go. */
+    public void toggleCruise() {
+        if (cruising()) {
+            entityData.set(CRUISE, -1);
+            return;
+        }
+        if (!isEngineOn() || getFuel() <= 0) return;
+        int now = Math.round(Math.abs(speedKmH()) / (float) CRUISE_STEP) * CRUISE_STEP;
+        entityData.set(CRUISE, Math.min(now, cruiseCeiling()));
+        drive.setHeld(LocomotiveDrive.Control.FORWARD, false);
+        drive.setHeld(LocomotiveDrive.Control.BACKWARD, false);
+    }
+
+    public void setCruiseTarget(int kmh) {
+        if (cruising()) entityData.set(CRUISE, Math.clamp(kmh, 0, cruiseCeiling()));
+    }
+
+    private int cruiseCeiling() {
+        return Math.max(CRUISE_STEP, (int) (getMaxSpeed() / CRUISE_STEP) * CRUISE_STEP);
+    }
+
+    /**
+     * Holds the target with the throttle's own push, spread over every tick rather than one in four,
+     * and the dynamic brake when it runs over -- downhill, say. It needs a driver at the controls, the
+     * engine running and something to run it on; short of any of those it lets go.
+     */
+    private void holdCruise() {
+        Player driver = getFirstPassenger() instanceof Player player ? player : null;
+        if (driver == null
+                || !isEngineOn()
+                || getFuel() <= 0
+                || isParkingBrakeOn()
+                || getState() == HeatState.COLD
+                || isLocked() && !access().isOwner(driver.getGameProfile().getName())) {
+            entityData.set(CRUISE, -1);
+            return;
+        }
+        double target = cruiseTarget() / kmhPerBlockTick();
+        Vec3 motion = getDeltaMovement();
+        double speed = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
+        double push = LocomotiveDrive.ACCELERATION_IMPULSE * accelerationRate() / 4.0;
+        if (speed < target) {
+            double dx;
+            double dz;
+            if (speed > 1.0E-3) {
+                dx = motion.x / speed;
+                dz = motion.z / speed;
+            } else {
+                // From a stand it sets off the way the driver faces, as the throttle does.
+                switch (Math.floorMod(Math.round(driver.getYRot() / 90.0F), 4)) {
+                    case 0 -> { dx = 0.0; dz = 1.0; }
+                    case 1 -> { dx = -1.0; dz = 0.0; }
+                    case 2 -> { dx = 0.0; dz = -1.0; }
+                    default -> { dx = 1.0; dz = 0.0; }
+                }
+            }
+            double add = Math.min(push, target - speed);
+            setDeltaMovement(motion.x + dx * add, motion.y, motion.z + dz * add);
+        } else if (speed > target) {
+            double scale = Math.max(target, speed - push * 2.0) / speed;
+            setDeltaMovement(motion.x * scale, motion.y, motion.z * scale);
+        }
+    }
+
+    /** The speedometer's km/h for one block a tick. */
+    public static double kmhPerBlockTick() {
+        return (TraincraftConfig.REAL_TRAIN_SPEED.get() ? 2.0 : 6.0) * 36.0;
+    }
+
+    public boolean lightsOn() {
+        return entityData.get(LIGHTS);
+    }
+
+    public void setLightsOn(boolean on) {
+        entityData.set(LIGHTS, on);
+    }
+
+    public boolean leadsPlusX() {
+        return entityData.get(LEADS_PLUS_X);
+    }
+
+    private final traincraft.vehicle.Headlights headlights = new traincraft.vehicle.Headlights();
+
+    public traincraft.vehicle.Headlights headlights() {
+        return headlights;
+    }
+
+    /** Keeps track of which end leads, and lights the line ahead of it. */
+    private void tickLights() {
+        Vec3 motion = getDeltaMovement();
+        if (motion.horizontalDistanceSqr() > 1.0E-4) {
+            entityData.set(LEADS_PLUS_X, motion.x * bodyAxis().x + motion.z * bodyAxis().z > 0.0);
+        }
+        headlights.tick(this);
     }
 
     public boolean isParkingBrakeOn() {
@@ -279,6 +413,13 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         fuelRate = load.fuelRate();
         entityData.set(CARTS_PULLED, load.cartsPulled());
         entityData.set(MASS_PULLED, (float) load.massPulled());
+        double pull = currentHorsePower();
+        if (consist != null) {
+            for (RollingStockEntity member : consist.members()) {
+                if (member instanceof LocomotiveEntity other && other != this) pull += other.currentHorsePower();
+            }
+        }
+        entityData.set(MAX_PULL, (float) ConsistLoad.capacity(spec(), pull));
         entityData.set(SPEED_SLOW_DOWN, (float) load.speedSlowDown());
         entityData.set(ACCEL_SLOW_DOWN, (float) load.accelSlowDown());
         entityData.set(BRAKE_SLOW_DOWN, (float) load.brakeSlowDown());
@@ -387,6 +528,12 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
 
     public void setKeyHeld(int key, boolean held) {
         if (key < 0 || key >= LocomotiveDrive.Control.values().length) return;
+        if (cruising() && (key == KEY_FORWARD || key == KEY_BACKWARD)) {
+            // With the autopilot in, the throttle keys move its target instead.
+            if (held) setCruiseTarget(cruiseTarget() + (key == KEY_FORWARD ? CRUISE_STEP : -CRUISE_STEP));
+            return;
+        }
+        if (key == KEY_BRAKE && held) entityData.set(CRUISE, -1);
         drive.setHeld(LocomotiveDrive.Control.values()[key], held);
     }
 
@@ -407,6 +554,8 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
     public void remove(RemovalReason reason) {
         if (reason.shouldDestroy()) {
             forceChunks(false);
+            // Unloaded stock leaves its glow behind; that clears itself once nothing claims it.
+            if (!level().isClientSide()) headlights.clear(level());
         }
         super.remove(reason);
     }
@@ -437,7 +586,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         }
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
-                traincraft.Traincraft.CHUNK_TICKETS.forceChunk(server, this, loadedChunk.x() + x, loadedChunk.z() + z, add, false);
+                traincraft.Traincraft.CHUNK_TICKETS.forceChunk(server, this, loadedChunk.x + x, loadedChunk.z + z, add, false);
             }
         }
     }
@@ -477,7 +626,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
 
     @Override
     protected double bogieShift() {
-        return spec().bogieLocoPosition();
+        return traincraft.vehicle.StockScale.len(spec().bogieLocoPosition());
     }
 
     /** The cases in which {@link #tick} and the heat state zero the speed every tick. */
@@ -508,6 +657,8 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
             super.tick();
             return;
         }
+        tickLights();
+        if (cruising()) holdCruise();
 
         if (!drive.throttling()) {
             if (drive.braking()) {
@@ -516,11 +667,17 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         } else if (getRandom().nextInt(4) == 0) {
             Player driver = getFirstPassenger() instanceof Player player ? player : null;
             if (getFuel() > 0 && isEngineOn() && driver != null) {
-                if (isLocked() && !access().isOwner(driver.getGameProfile().name())) {
+                if (isLocked() && !access().isOwner(driver.getGameProfile().getName())) {
                     return;
                 }
                 applyThrottle(driver);
             }
+        }
+
+        if (getFuel() <= 0) {
+            resist(DRY_KEEP, DRY_LOSS);
+        } else if (!drive.throttling() && !cruising()) {
+            resist(COAST_KEEP, COAST_LOSS);
         }
 
         if (updateTicks % 20 == 0) {
@@ -555,9 +712,22 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
     }
 
     protected void tickFuel(int consumption) {
-        if (fuel.tick(isEngineOn(), consumption)) {
-            setDeltaMovement(getDeltaMovement().multiply(0.8, 1.0, 0.8));
-        }
+        fuel.tick(isEngineOn(), consumption);
+    }
+
+    /**
+     * Per tick, what a locomotive keeps of its speed and then loses outright, in blocks a tick. Out of
+     * energy it rolls to a stand in five to ten seconds; coasting with the power off, in twenty to forty.
+     * The fixed part is what brings it to an actual stop: a fraction alone only ever approaches one.
+     */
+    static final double DRY_KEEP = 0.985, DRY_LOSS = 0.0015, COAST_KEEP = 0.997, COAST_LOSS = 0.0004;
+
+    private void resist(double keep, double loss) {
+        Vec3 motion = getDeltaMovement();
+        double speed = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
+        if (speed <= 0.0) return;
+        double scale = Math.max(0.0, speed * keep - loss) / speed;
+        setDeltaMovement(motion.x * scale, motion.y, motion.z * scale);
     }
 
     protected void tickHeat() {
@@ -652,7 +822,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         if (stack.isEmpty() || !(level() instanceof ServerLevel server)) {
             return;
         }
-        int burn = server.fuelValues().burnDuration(stack);
+        int burn = stack.getBurnTime(null);
         if (!fuel.refill(burn)) {
             return;
         }
@@ -668,8 +838,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
     @Override
     public InteractionResult interact(
             Player player,
-            net.minecraft.world.InteractionHand hand,
-            net.minecraft.world.phys.Vec3 location) {
+            net.minecraft.world.InteractionHand hand) {
         if (yieldsToPaintbrush(player, player.getItemInHand(hand))) {
             return InteractionResult.PASS;
         }
@@ -687,7 +856,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         }
         if (TraincraftConfig.CHUNK_LOADING.get() && player.getItemInHand(hand).is(traincraft.item.TraincraftItems.item("chunk_loader_activator"))) {
             setChunkLoading(!chunkLoading);
-            player.getItemInHand(hand).hurtAndBreak(1, player, hand);
+            player.getItemInHand(hand).hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             player.sendSystemMessage(Component.literal(chunkLoading ? "Chunk loading on" : "Chunk loading off"));
             return InteractionResult.SUCCESS;
         }
@@ -784,24 +953,28 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
     // --- Persistence ------------------------------------------------------------------------
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        chunkLoading = input.getBooleanOr("chunkLoading", false);
-        canBeAdjusted = input.getBooleanOr("canBeAdjusted", false);
-        setCanBePulled(input.getBooleanOr("canBePulled", false));
-        fuel.restore(input.getIntOr("fuelTrain", 0));
+        setLightsOn(input.getBoolean("lights"));
+        entityData.set(LEADS_PLUS_X, input.getBoolean("leadsPlusX"));
+        chunkLoading = input.getBoolean("chunkLoading");
+        canBeAdjusted = input.getBoolean("canBeAdjusted");
+        setCanBePulled(input.getBoolean("canBePulled"));
+        fuel.restore(input.getInt("fuelTrain"));
         entityData.set(FUEL, fuel.amount());
-        setEngineOn(input.getBooleanOr("isLocoTurnedOn", false));
-        setParkingBrake(input.getBooleanOr("parkingBrake", false));
-        setTemperature(input.getIntOr("overheatLevel", 0));
+        setEngineOn(input.getBoolean("isLocoTurnedOn"));
+        setParkingBrake(input.getBoolean("parkingBrake"));
+        setTemperature(input.getInt("overheatLevel"));
         inventory.clearContent();
-        inventory.load(input);
+        inventory.load(input, registryAccess());
         countFilled();
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         output.putBoolean("chunkLoading", chunkLoading);
+        output.putBoolean("lights", lightsOn());
+        output.putBoolean("leadsPlusX", leadsPlusX());
         super.addAdditionalSaveData(output);
         output.putBoolean("canBeAdjusted", canBeAdjusted);
         output.putBoolean("canBePulled", canBePulled());
@@ -811,7 +984,7 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
         output.putBoolean("parkingBrake", isParkingBrakeOn());
 
         output.putInt("overheatLevel", getOverheatLevel());
-        inventory.save(output);
+        inventory.save(output, registryAccess());
     }
 
     /**
@@ -819,7 +992,6 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
      * blow, then this counts it a second time, which is why a locomotive takes five swings from a
      * bare hand and a cart takes three.
      */
-    @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (canBeDestroyedByPlayer(source)) {
             return true;
@@ -846,11 +1018,11 @@ public abstract class LocomotiveEntity extends RollingStockEntity implements Con
      */
     private void dropCart(ServerLevel level, boolean creative) {
         if (!creative) {
-            spawnAtLocation(level, dropStack());
+            spawnAtLocation(dropStack());
         }
         for (ItemStack stack : contents()) {
             if (!stack.isEmpty()) {
-                spawnAtLocation(level, stack);
+                spawnAtLocation(stack);
             }
         }
     }

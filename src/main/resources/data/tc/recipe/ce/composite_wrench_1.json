@@ -4,19 +4,19 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 2,
-      "ingredient": "#c:ingots/steel"
+      "ingredient": { "tag": "c:ingots/steel" }
     },
     {
       "slot": 4,
-      "ingredient": "tc:reinforced_plastic"
+      "ingredient": { "item": "tc:reinforced_plastic" }
     },
     {
       "slot": 7,
-      "ingredient": "tc:reinforced_plastic"
+      "ingredient": { "item": "tc:reinforced_plastic" }
     }
   ],
   "result": {

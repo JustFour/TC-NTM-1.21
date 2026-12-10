@@ -16,6 +16,11 @@ public class MailWagenDbWorkCartEntity extends WorkCartEntity {
     }
 
     @Override
+    protected double seatHeight() {
+        return 0.27;
+    }
+
+    @Override
     public VehicleDefinition spec() {
         return VehicleDefinitions.WORK_MAIL_WAGEN_DB;
     }

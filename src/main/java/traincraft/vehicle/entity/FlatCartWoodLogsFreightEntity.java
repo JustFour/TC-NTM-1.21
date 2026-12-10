@@ -32,6 +32,11 @@ public class FlatCartWoodLogsFreightEntity extends FreightEntity {
 
     @Override
     public float optimalDistance(RollingStockEntity other) {
-        return 1.4F;
+        return 1.73F;
+    }
+
+    @Override
+    protected double wheelRadius() {
+        return 3.3 / 16; // the remade ЦНИИ-Х3 bogie's wheels
     }
 }

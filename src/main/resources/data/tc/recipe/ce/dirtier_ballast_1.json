@@ -1,15 +1,15 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "tc:dirty_ballast",
-    "minecraft:dirt"
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "tc:dirty_ballast" },
+    { "item": "minecraft:dirt" }
   ],
   "result": {
     "id": "tc:dirtier_ballast",

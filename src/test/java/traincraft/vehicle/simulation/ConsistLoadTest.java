@@ -61,4 +61,21 @@ class ConsistLoadTest {
         // Speed cannot fall below the floor upstream keeps a stalled train at.
         assertEquals(0.1, load.customSpeed());
     }
+
+    @Test
+    void aTrainPastWhatItCanPullDoesNotGetGoing() {
+        ConsistLoad load = ConsistLoad.of(ALICE, 4000.0, 40, ALICE.horsePower(), ALICE.maxSpeed());
+        assertEquals(0.0, load.accelerate());
+        assertTrue(load.overloaded());
+        assertTrue(load.massPulled() > ConsistLoad.capacity(ALICE, ALICE.horsePower()));
+    }
+
+    @Test
+    void theCapacityIsWhereAccelerationRunsOut() {
+        double capacity = ConsistLoad.capacity(ALICE, ALICE.horsePower());
+        ConsistLoad under = ConsistLoad.of(ALICE, capacity * 0.099, 2, ALICE.horsePower(), ALICE.maxSpeed());
+        ConsistLoad over = ConsistLoad.of(ALICE, capacity * 0.101, 2, ALICE.horsePower(), ALICE.maxSpeed());
+        assertTrue(under.accelerate() > 0.0 && !under.overloaded(), "just under: " + under.accelerate());
+        assertTrue(over.overloaded(), "just over: " + over.accelerate());
+    }
 }

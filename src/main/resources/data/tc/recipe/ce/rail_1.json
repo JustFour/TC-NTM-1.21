@@ -4,7 +4,7 @@
     "R"
   ],
   "key": {
-    "R": "tc:track_small_straight"
+    "R": { "item": "tc:track_small_straight" }
   },
   "result": {
     "id": "minecraft:rail",

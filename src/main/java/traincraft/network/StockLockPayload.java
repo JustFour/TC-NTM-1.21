@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -15,7 +15,7 @@ import traincraft.vehicle.entity.RollingStockEntity;
 public record StockLockPayload(int entityId, boolean locked) implements CustomPacketPayload {
 
     public static final Type<StockLockPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(Traincraft.MODID, "stock_lock"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "stock_lock"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StockLockPayload> CODEC =
             StreamCodec.composite(
@@ -35,7 +35,7 @@ public record StockLockPayload(int entityId, boolean locked) implements CustomPa
         if (!(player.level().getEntity(payload.entityId()) instanceof RollingStockEntity stock)) {
             return;
         }
-        if (!stock.access().isOwner(player.getGameProfile().name())
+        if (!stock.access().isOwner(player.getGameProfile().getName())
                 || player.distanceToSqr(stock) > 64.0) {
             return;
         }

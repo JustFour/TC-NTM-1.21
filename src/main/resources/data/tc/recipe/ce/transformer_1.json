@@ -2,41 +2,15 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 0,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 2,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 3,
-      "ingredient": "#c:dusts/redstone"
-    },
-    {
-      "slot": 4,
-      "ingredient": "tc:electronic_circuit"
-    },
-    {
-      "slot": 5,
-      "ingredient": "#c:dusts/redstone"
-    },
-    {
-      "slot": 6,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 7,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 8,
-      "ingredient": "#c:ingots/steel"
-    }
+    { "slot": 0, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 2, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 6, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 8, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 3, "ingredient": { "item": "hbm:coil_copper_torus" } },
+    { "slot": 5, "ingredient": { "item": "hbm:coil_copper_torus" } },
+    { "slot": 1, "ingredient": { "tag": "c:wires/red_copper" } },
+    { "slot": 7, "ingredient": { "tag": "c:wires/red_copper" } },
+    { "slot": 4, "ingredient": { "item": "hbm:circuit_analog" } }
   ],
-  "result": {
-    "id": "tc:transformer",
-    "count": 1
-  }
+  "result": { "id": "tc:transformer", "count": 1 }
 }

@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:snowball",
-    "minecraft:gravel"
+    { "item": "minecraft:snowball" },
+    { "item": "minecraft:gravel" }
   ],
   "result": {
     "id": "tc:snow_gravel",

@@ -22,3 +22,6 @@ upstream/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# NTM-Continuum jars, downloaded from its GitHub releases
+libs/*.jar

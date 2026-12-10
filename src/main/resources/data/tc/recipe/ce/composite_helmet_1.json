@@ -4,23 +4,23 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "tc:reinforced_plates"
+      "ingredient": { "item": "tc:reinforced_plates" }
     },
     {
       "slot": 1,
-      "ingredient": "minecraft:diamond_block"
+      "ingredient": { "item": "minecraft:diamond_block" }
     },
     {
       "slot": 2,
-      "ingredient": "tc:reinforced_plates"
+      "ingredient": { "item": "tc:reinforced_plates" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:reinforced_plates"
+      "ingredient": { "item": "tc:reinforced_plates" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:reinforced_plates"
+      "ingredient": { "item": "tc:reinforced_plates" }
     }
   ],
   "result": {

@@ -3,7 +3,7 @@ package traincraft.client.screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.network.LiveryPayload;
 import traincraft.vehicle.entity.RollingStockEntity;
@@ -26,7 +26,7 @@ public class LiveryScreen extends Screen {
         for (int index = 0; index < colours.size(); index++) {
             String colour = colours.get(index);
             addRenderableWidget(Button.builder(Component.literal(colour), button -> {
-                ClientPacketDistributor.sendToServer(new LiveryPayload(stock.getId(), colour));
+                PacketDistributor.sendToServer(new LiveryPayload(stock.getId(), colour));
                 onClose();
             }).bounds(left + index % columns * (buttonWidth + 4), 40 + index / columns * 24, buttonWidth, 20).build());
         }

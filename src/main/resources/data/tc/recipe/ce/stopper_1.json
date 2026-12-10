@@ -6,9 +6,9 @@
     "RRR"
   ],
   "key": {
-    "W": "#minecraft:planks",
-    "R": "minecraft:rail",
-    "I": "#c:ingots/iron"
+    "W": { "tag": "minecraft:planks" },
+    "R": { "item": "minecraft:rail" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": {
     "id": "tc:stopper",

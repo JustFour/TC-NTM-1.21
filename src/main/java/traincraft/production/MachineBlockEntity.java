@@ -1,6 +1,8 @@
 package traincraft.production;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -10,8 +12,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+
+import traincraft.vehicle.item.PlayableStock;
 
 public final class MachineBlockEntity extends BaseContainerBlockEntity {
     public final MachineKind kind;
@@ -35,8 +37,10 @@ public final class MachineBlockEntity extends BaseContainerBlockEntity {
         var inventory = new MachineRecipe.Inventory(kind, this);
         MachineRecipe best = null;
         int bestCount = -1;
-        for (var holder : server.recipeAccess().recipeMap().byType(ProductionRegistry.RECIPE_TYPE.get())) {
+        for (var holder : server.getRecipeManager().getAllRecipesFor(ProductionRegistry.RECIPE_TYPE.get())) {
             MachineRecipe recipe = holder.value();
+            // stock whose model is not remade cannot be built until it is
+            if (!PlayableStock.playable(recipe.result())) continue;
             if (!recipe.matches(inventory, level)) continue;
             int count = recipe.inputs().stream().mapToInt(MachineRecipe.Input::count).sum();
             if (count > bestCount) {
@@ -53,10 +57,10 @@ public final class MachineBlockEntity extends BaseContainerBlockEntity {
         MachineRecipe recipe = recipe();
         String signature = recipe == null ? "" : recipe.toString();
         if (!signature.equals(activeRecipe)) { progress = 0; activeRecipe = signature; }
-        boolean canCraft = recipe != null && canOutput(recipe.result().create()) && diesel + recipe.diesel() <= 30000;
+        boolean canCraft = recipe != null && canOutput(recipe.result().copy()) && diesel + recipe.diesel() <= 30000;
         if (canCraft && burnTime == 0 && level instanceof ServerLevel server) {
             ItemStack fuel = getItem(kind.fuel);
-            int ticks = fuel.getBurnTime(null, server.fuelValues());
+            int ticks = fuel.getBurnTime(null);
             if (ticks > 0) {
                 burnTime = burnDuration = ticks;
                 consume(kind.fuel, 1);
@@ -67,7 +71,7 @@ public final class MachineBlockEntity extends BaseContainerBlockEntity {
                 progress = 0;
                 for (var input : recipe.inputs()) consume(input.slot(), input.count());
                 diesel += recipe.diesel();
-                if (level.getRandom().nextInt(recipe.chance()) == 0) output(recipe.result().create());
+                if (level.getRandom().nextInt(recipe.chance()) == 0) output(recipe.result().copy());
             }
         } else progress = 0;
         if (getBlockState().getValue(MachineBlock.LIT) != (burnTime > 0))
@@ -94,24 +98,23 @@ public final class MachineBlockEntity extends BaseContainerBlockEntity {
     }
     public void consume(int slot, int count) {
         ItemStack source = getItem(slot);
-        var template = source.getCraftingRemainder();
-        ItemStack remainder = template == null ? ItemStack.EMPTY : template.create();
+        ItemStack remainder = source.getCraftingRemainingItem();
         source.shrink(count);
         if (source.isEmpty() && !remainder.isEmpty()) setItem(slot, remainder);
         setChanged();
     }
-    @Override protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        ContainerHelper.loadAllItems(input, items);
-        progress = input.getIntOr("CookTime", 0);
-        burnTime = input.getIntOr("BurnTime", 0);
-        burnDuration = input.getIntOr("BurnDuration", 0);
-        diesel = Math.clamp(input.getIntOr("Diesel", 0), 0, 30000);
-        activeRecipe = input.getStringOr("ActiveRecipe", "");
+    @Override protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        ContainerHelper.loadAllItems(input, items, registries);
+        progress = input.getInt("CookTime");
+        burnTime = input.getInt("BurnTime");
+        burnDuration = input.getInt("BurnDuration");
+        diesel = Math.clamp(input.getInt("Diesel"), 0, 30000);
+        activeRecipe = input.getString("ActiveRecipe");
     }
-    @Override protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        ContainerHelper.saveAllItems(output, items);
+    @Override protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
+        ContainerHelper.saveAllItems(output, items, registries);
         output.putInt("CookTime", progress);
         output.putInt("BurnTime", burnTime);
         output.putInt("BurnDuration", burnDuration);

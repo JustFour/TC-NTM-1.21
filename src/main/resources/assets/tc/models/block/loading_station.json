@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "hbm:blocks/cm_port_steel",
+    "top": "hbm:blocks/deco_steel",
+    "bottom": "hbm:blocks/deco_steel"
+  }
+}

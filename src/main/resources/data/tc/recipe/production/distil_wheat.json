@@ -4,7 +4,7 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:wheat"
+      "ingredient": { "item": "minecraft:wheat" }
     }
   ],
   "result": {

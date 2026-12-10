@@ -6,8 +6,8 @@
     " I "
   ],
   "key": {
-    "W": "minecraft:lever",
-    "I": "#c:ingots/iron"
+    "W": { "item": "minecraft:lever" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": {
     "id": "tc:wig_wag",

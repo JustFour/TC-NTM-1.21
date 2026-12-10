@@ -2,45 +2,15 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 0,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 1,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 2,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 3,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 4,
-      "ingredient": "minecraft:flint_and_steel"
-    },
-    {
-      "slot": 5,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 6,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 7,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 8,
-      "ingredient": "#c:ingots/steel"
-    }
+    { "slot": 0, "ingredient": { "tag": "c:ingots/firebrick" } },
+    { "slot": 2, "ingredient": { "tag": "c:ingots/firebrick" } },
+    { "slot": 6, "ingredient": { "tag": "c:ingots/firebrick" } },
+    { "slot": 8, "ingredient": { "tag": "c:ingots/firebrick" } },
+    { "slot": 1, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 3, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 5, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 7, "ingredient": { "tag": "c:plates/steel" } },
+    { "slot": 4, "ingredient": { "item": "minecraft:flint_and_steel" } }
   ],
-  "result": {
-    "id": "tc:firebox",
-    "count": 2
-  }
+  "result": { "id": "tc:firebox", "count": 2 }
 }

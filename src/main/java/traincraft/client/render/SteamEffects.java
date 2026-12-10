@@ -1,5 +1,7 @@
 package traincraft.client.render;
 
+import traincraft.vehicle.StockScale;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,7 +53,7 @@ public final class SteamEffects {
         for (int i = 0; i < iterations; i++) {
             for (double[] emitter : emitters) {
                 double[] offset =
-                        rotate(emitter[0], emitter[1], emitter[2], pitch, yaw + SMOKE_YAW_OFFSET);
+                        rotate(StockScale.len(emitter[0]), StockScale.up(emitter[1]), StockScale.len(emitter[2]), pitch, yaw + SMOKE_YAW_OFFSET);
                 level.addParticle(
                         particle,
                         loco.getX() + offset[0],
@@ -89,7 +91,7 @@ public final class SteamEffects {
             for (double[] emitter : emitters) {
                 double up = emitter[1] + lift * -emitter[1];
                 for (double side : new double[] {emitter[2], -emitter[2]}) {
-                    double[] offset = rotate(emitter[0], up, side, pitch, yaw + SMOKE_YAW_OFFSET);
+                    double[] offset = rotate(StockScale.len(emitter[0]), StockScale.up(up), StockScale.len(side), pitch, yaw + SMOKE_YAW_OFFSET);
                     level.addParticle(
                             particle,
                             loco.getX() + offset[0],

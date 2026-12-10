@@ -6,8 +6,8 @@
     "RRR"
   ],
   "key": {
-    "R": "minecraft:rail",
-    "I": "#c:ingots/iron"
+    "R": { "item": "minecraft:rail" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": {
     "id": "tc:american_stopper",

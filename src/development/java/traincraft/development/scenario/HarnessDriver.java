@@ -1,20 +1,19 @@
 package traincraft.development.scenario;
 
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.GraphicsPreset;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -176,19 +175,19 @@ public final class HarnessDriver {
         if (ticksInState % 40 == 0) {
             Traincraft.LOGGER.info(
                     "Harness waiting for menu: screen={} overlay={} level={}",
-                    mc.gui.screen(),
-                    mc.gui.overlay(),
+                    mc.screen,
+                    mc.getOverlay(),
                     mc.level);
         }
-        boolean settled = mc.level == null && mc.gui.overlay() == null && mc.gui.screen() != null;
+        boolean settled = mc.level == null && mc.getOverlay() == null && mc.screen != null;
         if (settled && ticksInState > 20) {
             enter(State.CREATE_WORLD);
         } else if (ticksInState > 20 * 180) {
             throw new IllegalStateException(
                     "client never reached a stable menu; last screen was "
-                            + mc.gui.screen()
+                            + mc.screen
                             + " overlay "
-                            + mc.gui.overlay());
+                            + mc.getOverlay());
         }
     }
 
@@ -202,8 +201,10 @@ public final class HarnessDriver {
                 new LevelSettings(
                         LEVEL_ID,
                         GameType.CREATIVE,
-                        LevelSettings.DifficultySettings.DEFAULT,
+                        false,
+                        net.minecraft.world.Difficulty.NORMAL,
                         true,
+                        new net.minecraft.world.level.GameRules(),
                         WorldDataConfiguration.DEFAULT);
         // Flat in every dimension, fixed seed, no structures, no bonus chest -- the flattest
         // deterministic backdrop the vanilla presets offer.
@@ -213,8 +214,8 @@ public final class HarnessDriver {
                         LEVEL_ID,
                         settings,
                         options,
-                        WorldPresets::createTestWorldDimensions,
-                        mc.gui.screen());
+                        registries -> registries.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                        mc.screen);
         enter(State.WAIT_LEVEL);
     }
 
@@ -222,7 +223,7 @@ public final class HarnessDriver {
         if (mc.level != null
                 && mc.player != null
                 && mc.getSingleplayerServer() != null
-                && mc.gui.screen() == null) {
+                && mc.screen == null) {
             enter(State.APPLY_OPTIONS);
         } else if (ticksInState > 20 * 120) {
             throw new IllegalStateException("world did not load within 120s");
@@ -241,7 +242,7 @@ public final class HarnessDriver {
         o.guiScale().set(c.guiScale);
         o.fov().set((int) c.fov);
         o.renderDistance().set(c.renderDistance);
-        o.graphicsPreset().set(parseEnum(GraphicsPreset.class, c.graphics, GraphicsPreset.FANCY));
+        o.graphicsMode().set(parseEnum(GraphicsStatus.class, c.graphics, GraphicsStatus.FANCY));
         o.bobView().set(c.viewBobbing);
         o.entityShadows().set(c.entityShadows);
         o.cloudStatus().set(c.clouds ? CloudStatus.FANCY : CloudStatus.OFF);
@@ -249,9 +250,9 @@ public final class HarnessDriver {
         // A windowed client pauses when it loses focus, and a paused client photographs its own
         // pause menu across the middle of the frame. Nothing about a scripted capture wants that.
         o.pauseOnLostFocus = false;
-        // hideGui left Options in 26.2; the HUD is toggled on the Hud object itself.
-        if (c.hideGui != mc.gui.hud.isHidden()) {
-            mc.gui.hud.toggle();
+        // The HUD is hidden through Options.hideGui in 1.21.1.
+        if (c.hideGui != mc.options.hideGui) {
+            mc.options.hideGui = !mc.options.hideGui;
         }
         o.save();
 
@@ -264,16 +265,16 @@ public final class HarnessDriver {
                 "particles",
                 parseEnum(ParticleStatus.class, c.particles, ParticleStatus.MINIMAL),
                 o.particles().get());
-        warnIfDifferent("hudHidden", c.hideGui, mc.gui.hud.isHidden());
+        warnIfDifferent("hudHidden", c.hideGui, mc.options.hideGui);
         Traincraft.LOGGER.info(
                 "Options applied: guiScale={} fov={} renderDistance={} preset={} particles={}"
                         + " hudHidden={}",
                 o.guiScale().get(),
                 o.fov().get(),
                 o.renderDistance().get(),
-                o.graphicsPreset().get(),
+                o.graphicsMode().get(),
                 o.particles().get(),
-                mc.gui.hud.isHidden());
+                mc.options.hideGui);
         enter(State.RUN_SETUP);
     }
 
@@ -402,7 +403,7 @@ public final class HarnessDriver {
      * disagree for a reason that has nothing to do with the model.
      */
     private void spawn(ServerLevel level, Scenario.SpawnOp op) {
-        Identifier id = Identifier.parse(op.id);
+        ResourceLocation id = ResourceLocation.parse(op.id);
         if (op.op.equals("item")) {
             var item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow(() -> new IllegalArgumentException("unknown item " + op.id));
             var dropped = new net.minecraft.world.entity.item.ItemEntity(level, op.pos[0], op.pos[1], op.pos[2], new net.minecraft.world.item.ItemStack(item));
@@ -419,14 +420,14 @@ public final class HarnessDriver {
             Traincraft.LOGGER.error("spawn: no such entity type {}", op.id);
             return;
         }
-        Entity entity = type.create(level, EntitySpawnReason.COMMAND);
+        Entity entity = type.create(level);
         if (entity == null) {
             Traincraft.LOGGER.error("spawn: {} could not be created", op.id);
             return;
         }
         double y =
                 op.onRail ? Math.floor(op.pos[1]) + 0.2 + RollingStockEntity.Y_OFFSET : op.pos[1];
-        entity.snapTo(op.pos[0], y, op.pos[2], (float) op.yaw, 0.0F);
+        entity.moveTo(op.pos[0], y, op.pos[2], (float) op.yaw, 0.0F);
         if (op.tag != null) {
             entity.addTag(op.tag);
         }
@@ -525,13 +526,13 @@ public final class HarnessDriver {
                 if (material.contains("[")) {
                     try {
                         yield net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
-                                net.minecraft.core.registries.BuiltInRegistries.BLOCK, material, false).blockState();
+                                net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), material, false).blockState();
                     } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
                         throw new IllegalArgumentException("unknown block state " + material, exception);
                     }
                 }
                 yield net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .getOptional(net.minecraft.resources.Identifier.parse(material))
+                        .getOptional(net.minecraft.resources.ResourceLocation.parse(material))
                         .orElseThrow(() -> new IllegalArgumentException("unknown block " + material))
                         .defaultBlockState();
             }
@@ -558,15 +559,15 @@ public final class HarnessDriver {
             // Chat is part of the frame in a player-faced scenario, and whatever the previous step
             // said is not what this one is photographing. Cleared at the start of the step so the
             // settle ticks also cover the fade.
-            mc.gui.hud.getChat().clearMessages(false);
+            mc.gui.getChat().clearMessages(false);
             applyStep(mc, step);
             settleRemaining = Math.max(step.settleTicks, 1);
             return;
         }
         holdCamera(mc);
         pressMenuKeyIfPending(mc);
-        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
-            mc.gui.setScreen(null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            mc.setScreen(null);
         }
         if (settleRemaining-- > 0) {
             return;
@@ -583,7 +584,7 @@ public final class HarnessDriver {
         // Chat keeps its history, so turning command feedback off only stops new lines. Cleared at
         // the start of the step rather than before the grab: the frame being captured was rendered
         // earlier, so clearing at grab time cleans the next shot instead of this one.
-        mc.gui.hud.getChat().clearMessages(true);
+        mc.gui.getChat().clearMessages(true);
         if (step.clearTracks) {
             MinecraftServer server = mc.getSingleplayerServer();
             if (server != null) {
@@ -665,7 +666,7 @@ public final class HarnessDriver {
                             }
                             for (Entity entity : spawnedEntities) {
                                 if (entity instanceof LocomotiveEntity loco) {
-                                    player.startRiding(loco, true, true);
+                                    player.startRiding(loco, true);
                                     Traincraft.LOGGER.info(
                                             "player riding {}", loco.getDisplayName().getString());
                                     return;
@@ -836,7 +837,7 @@ public final class HarnessDriver {
                 () -> {
                     var block =
                             net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                                    .getOptional(net.minecraft.resources.Identifier.parse(id))
+                                    .getOptional(net.minecraft.resources.ResourceLocation.parse(id))
                                     .orElse(null);
                     if (block == null) {
                         Traincraft.LOGGER.error("setBlock: no such block {}", id);
@@ -890,7 +891,7 @@ public final class HarnessDriver {
                 }
                 // A tag names one spawned entity; a type id names a kind of it, which is what a
                 // scenario that placed its stock with an item has to go on.
-                if (tag != null && !entity.entityTags().contains(tag)) {
+                if (tag != null && !entity.getTags().contains(tag)) {
                     continue;
                 }
                 if (typeId != null
@@ -933,8 +934,8 @@ public final class HarnessDriver {
                 // is what happens here: right-click to mount through the entity's own interact,
                 // then press the key on the client. Calling openMenu directly -- which this did --
                 // photographs a menu that no key on the keyboard has been shown to reach.
-                player.snapTo(loco.getX() + 1.5, loco.getY(), loco.getZ(), player.getYRot(), 0.0F);
-                loco.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                player.moveTo(loco.getX() + 1.5, loco.getY(), loco.getZ(), player.getYRot(), 0.0F);
+                loco.interact(player, InteractionHand.MAIN_HAND);
                 if (player.getVehicle() != loco) {
                     Traincraft.LOGGER.error(
                             "openGui {}: right-click did not seat the player", which);
@@ -981,13 +982,13 @@ public final class HarnessDriver {
                     for (Entity entity : server.overworld().getEntities().getAll()) {
                         if (entity instanceof LocomotiveEntity loco) {
 
-                            player.snapTo(
+                            player.moveTo(
                                     loco.getX() + 1.5,
                                     loco.getY(),
                                     loco.getZ(),
                                     loco.getYRot(),
                                     0.0F);
-                            loco.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                            loco.interact(player, InteractionHand.MAIN_HAND);
                             Traincraft.LOGGER.info(
                                     "riding {} facing {} -> {}",
                                     loco.getDisplayName().getString(),
@@ -1165,7 +1166,7 @@ public final class HarnessDriver {
                             mc.options.fov().get(),
                             mc.player.getEyeHeight()));
         }
-        Screenshot.grab(workDir, name, mc.gameRenderer.mainRenderTarget(), 1, message -> {});
+        Screenshot.grab(workDir, name, mc.getMainRenderTarget(), message -> {});
         report.recordShot(name);
         Traincraft.LOGGER.info("Harness captured {}", name);
         shotDone = true;

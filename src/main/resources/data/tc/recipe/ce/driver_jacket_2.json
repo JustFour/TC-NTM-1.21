@@ -4,35 +4,35 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 2,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 3,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 4,
-      "ingredient": "#c:dyes/red"
+      "ingredient": { "tag": "c:dyes/red" }
     },
     {
       "slot": 5,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 6,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     },
     {
       "slot": 7,
-      "ingredient": "minecraft:leather_chestplate"
+      "ingredient": { "item": "minecraft:leather_chestplate" }
     },
     {
       "slot": 8,
-      "ingredient": "#c:dyes/blue"
+      "ingredient": { "tag": "c:dyes/blue" }
     }
   ],
   "result": {

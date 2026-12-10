@@ -4,7 +4,7 @@
     "BBB"
   ],
   "key": {
-    "B": "tc:asphalt"
+    "B": { "item": "tc:asphalt" }
   },
   "result": {
     "id": "tc:asphalt_slab",

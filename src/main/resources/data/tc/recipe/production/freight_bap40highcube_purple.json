@@ -4,32 +4,32 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#minecraft:planks",
+      "ingredient": { "tag": "minecraft:planks" },
       "count": 6
     },
     {
       "slot": 1,
-      "ingredient": "tc:iron_bogie",
+      "ingredient": { "item": "tc:iron_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:iron_frame",
+      "ingredient": { "item": "tc:iron_frame" },
       "count": 2
     },
     {
       "slot": 3,
-      "ingredient": "#c:ingots/iron",
+      "ingredient": { "tag": "c:ingots/iron" },
       "count": 2
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:chest",
+      "ingredient": { "item": "minecraft:chest" },
       "count": 2
     },
     {
       "slot": 9,
-      "ingredient": "minecraft:purple_dye"
+      "ingredient": { "item": "minecraft:purple_dye" }
     }
   ],
   "result": {

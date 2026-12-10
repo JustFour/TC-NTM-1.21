@@ -9,7 +9,6 @@ import traincraft.Traincraft;
 import traincraft.track.block.TrackBlockEntity;
 import traincraft.track.block.TrackOccupancyBlockEntity;
 
-import java.util.Set;
 
 /**
  * Block entity type registry.
@@ -28,9 +27,9 @@ public final class BlockEntityRegistry {
                     TYPES.register(
                             "tc_rail",
                             () ->
-                                    new BlockEntityType<>(
+                                    BlockEntityType.Builder.of(
                                             TrackBlockEntity::new,
-                                            Set.of(BlockRegistry.TC_RAIL.get())));
+                                            BlockRegistry.TC_RAIL.get()).build(null));
 
     public static final DeferredHolder<
                     BlockEntityType<?>, BlockEntityType<TrackOccupancyBlockEntity>>
@@ -38,9 +37,9 @@ public final class BlockEntityRegistry {
                     TYPES.register(
                             "tc_rail_gag",
                             () ->
-                                    new BlockEntityType<>(
+                                    BlockEntityType.Builder.of(
                                             TrackOccupancyBlockEntity::new,
-                                            Set.of(BlockRegistry.TC_RAIL_GAG.get())));
+                                            BlockRegistry.TC_RAIL_GAG.get()).build(null));
 
     private BlockEntityRegistry() {}
 }

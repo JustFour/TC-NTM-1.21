@@ -13,7 +13,13 @@ public record VehicleBounds(double back, double front, double bottom, double top
     private static final Map<String, VehicleBounds> BY_NAME = load();
 
     public static VehicleBounds get(String entityName) {
-        return BY_NAME.getOrDefault(entityName, new VehicleBounds(-1.5, 1.5, -0.65, 1.33, 1.0));
+        VehicleBounds b = BY_NAME.getOrDefault(entityName, new VehicleBounds(-1.5, 1.5, -0.65, 1.33, 1.0));
+        return new VehicleBounds(
+                traincraft.vehicle.StockScale.len(b.back()),
+                traincraft.vehicle.StockScale.len(b.front()),
+                traincraft.vehicle.StockScale.up(b.bottom()),
+                traincraft.vehicle.StockScale.up(b.top()),
+                traincraft.vehicle.StockScale.len(b.width()));
     }
 
     private static Map<String, VehicleBounds> load() {

@@ -6,9 +6,9 @@
     "X#X"
   ],
   "key": {
-    "X": "#c:dyes/orange",
-    "$": "minecraft:leather_chestplate",
-    "#": "minecraft:string"
+    "X": { "tag": "c:dyes/orange" },
+    "$": { "item": "minecraft:leather_chestplate" },
+    "#": { "item": "minecraft:string" }
   },
   "result": {
     "id": "tc:jacket",

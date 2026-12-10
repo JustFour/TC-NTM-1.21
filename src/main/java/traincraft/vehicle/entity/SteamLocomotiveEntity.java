@@ -1,24 +1,27 @@
 package traincraft.vehicle.entity;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.hbm.inventory.fluid.FluidType;
+import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.fluid.tank.FluidTankNTM;
+
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
+import traincraft.ntm.CarFluids;
+import traincraft.ntm.ContainerSlots;
+import traincraft.ntm.FluidCar;
+import traincraft.ntm.NtmTankHandler;
 import traincraft.vehicle.simulation.CargoTank;
 
-public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
+/** A steam locomotive: coal-type fuel in the firebox and an NTM water tank, topped up from its tender. */
+public abstract class SteamLocomotiveEntity extends LocomotiveEntity implements FluidCar {
 
     public static final int FUEL_SLOTS = 1;
     public static final int WATER_SLOTS = 1;
@@ -28,10 +31,9 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
 
     private static final EntityDataAccessor<Integer> WATER =
             SynchedEntityData.defineId(SteamLocomotiveEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<String> FLUID =
-            SynchedEntityData.defineId(SteamLocomotiveEntity.class, EntityDataSerializers.STRING);
 
-    private final CargoTank tank = new CargoTank(() -> spec().tankCapacity());
+    private final FluidTankNTM tank = new FluidTankNTM(Fluids.WATER, spec().tankCapacity());
+    private final NtmTankHandler handler = new NtmTankHandler(tank, TenderEntity::isWater);
 
     protected SteamLocomotiveEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -51,7 +53,6 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(WATER, 0);
-        builder.define(FLUID, "");
     }
 
     public int getWater() {
@@ -62,22 +63,30 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
         return spec().tankCapacity();
     }
 
-    /** The fluid in the tank, for the gauge's colour and its tooltip. Empty when dry. */
-    public Fluid getFluid() {
-        String id = entityData.get(FLUID);
-        return id.isEmpty()
-                ? Fluids.EMPTY
-                : BuiltInRegistries.FLUID.getOptional(Identifier.parse(id)).orElse(Fluids.EMPTY);
+    /** The colour the water gauge is drawn in. */
+    public int waterColour() {
+        return Fluids.WATER.getColor();
     }
 
-    public ResourceHandler<FluidResource> tank() {
+    @Override
+    public FluidTankNTM ntmTank() {
         return tank;
+    }
+
+    @Override
+    public boolean allows(FluidType type) {
+        return TenderEntity.isWater(type);
+    }
+
+    @Override
+    public IFluidHandler tank() {
+        return handler;
     }
 
     /** Seeds the tank. Used by the capture harness so a shot is not of a dry locomotive. */
     public void fillWater(int millibuckets) {
-        tank.fill(millibuckets);
-        entityData.set(WATER, tank.amount());
+        tank.fill(Fluids.WATER, millibuckets, true);
+        entityData.set(WATER, tank.getFill());
     }
 
     /** The water gauge, scaled to {@code height} pixels. */
@@ -93,30 +102,38 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
             return;
         }
 
-        FluidResource resource = tank.getResource(0);
-        int amount = tank.getAmountAsInt(0);
-        entityData.set(WATER, amount);
-        entityData.set(
-                FLUID,
-                resource.isEmpty()
-                        ? ""
-                        : BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString());
-
+        int amount = tank.getFill();
         if (isFuelled() && amount <= 1) {
             // Fuelled but dry: the fire is lit and there is nothing to boil.
             setDeltaMovement(getDeltaMovement().multiply(0.94, 1.0, 0.94));
         }
 
         if (getRandom().nextInt(100) == 0 && amount > 0 && isFuelled()) {
-            tank.drain(spec().waterConsumption() / 5);
+            drain(spec().waterConsumption() / 5);
         }
-        emptyWaterContainerInSlot();
+        if (tickCount % 8 == 0) {
+            ContainerSlots.empty(tank, this, WATER_SLOT, TenderEntity::isWater, emptied -> {
+                if (!placeInCargo(this, WATER_SLOT + 1, emptied)) {
+                    spawnAtLocation(emptied, 1.0F);
+                }
+            });
+        }
+        entityData.set(WATER, tank.getFill());
     }
 
+    /** The firebox takes coal-type fuel only, from the tender first and then from its own slot. */
     @Override
     protected void refuelFromSlot() {
-        if (!drawFromTender()) {
-            super.refuelFromSlot();
+        if (drawFromTender()) {
+            return;
+        }
+        ItemStack stack = getItem(FUEL_SLOT);
+        if (!CarFluids.isSteamFuel(stack) || !(level() instanceof ServerLevel)) {
+            return;
+        }
+        if (fuel.refill(stack.getBurnTime(null))) {
+            stack.shrink(1);
+            setChanged();
         }
     }
 
@@ -128,15 +145,18 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
                 cartLinked1 instanceof TenderEntity first
                         ? first
                         : cartLinked2 instanceof TenderEntity second ? second : null;
-        if (tender == null || !(level() instanceof ServerLevel server)) {
+        if (tender == null || !(level() instanceof ServerLevel)) {
             return false;
         }
-        if (tank.amount() + TenderEntity.DRAW <= spec().tankCapacity()) {
-            tank.moveFrom(tender.tank(), TenderEntity.DRAW);
+        if (tank.getFill() + TenderEntity.DRAW <= spec().tankCapacity()) {
+            int drawn = tender.drain(TenderEntity.DRAW);
+            if (drawn > 0) {
+                tank.fill(Fluids.WATER, drawn, true);
+            }
         }
         for (int slot = TenderEntity.WATER_SLOT + 1; slot < tender.getContainerSize(); slot++) {
             ItemStack stack = tender.getItem(slot);
-            if (!stack.isEmpty() && fuel.refill(server.fuelValues().burnDuration(stack))) {
+            if (CarFluids.isSteamFuel(stack) && fuel.refill(stack.getBurnTime(null))) {
                 stack.shrink(1);
                 tender.setChanged();
                 return true;
@@ -145,25 +165,24 @@ public abstract class SteamLocomotiveEntity extends LocomotiveEntity {
         return false;
     }
 
-    private void emptyWaterContainerInSlot() {
-        if (getItem(WATER_SLOT).isEmpty() || tickCount % 8 != 0) {
-            return;
-        }
-        ItemStack emptied = tank.drainContainer(this, WATER_SLOT);
-        if (!emptied.isEmpty() && !placeInCargo(this, WATER_SLOT + 1, emptied)) {
-            spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), emptied, 1.0F);
-        }
-    }
-
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        input.child("tank").ifPresent(tank::deserialize);
+        if (input.contains("ntm")) {
+            tank.readCarried(input, "ntm");
+        } else {
+            // Saved before the NTM tank.
+            CargoTank old = new CargoTank(this::getTankCapacity);
+            old.readFromNBT(registryAccess(), input.getCompound("tank"));
+            tank.setFill(Math.min(old.amount(), getTankCapacity()));
+        }
+        tank.setTankType(Fluids.WATER);
+        entityData.set(WATER, tank.getFill());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
-        tank.serialize(output.child("tank"));
+        tank.writeCarried(output, "ntm");
     }
 }

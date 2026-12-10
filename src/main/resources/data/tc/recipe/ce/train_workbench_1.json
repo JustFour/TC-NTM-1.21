@@ -13,9 +13,9 @@
     "###"
   ],
   "key": {
-    "#": "#minecraft:planks",
-    "F": "minecraft:furnace",
-    "I": "#c:ingots/iron"
+    "#": { "tag": "minecraft:planks" },
+    "F": { "item": "minecraft:furnace" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": {
     "id": "tc:train_workbench",

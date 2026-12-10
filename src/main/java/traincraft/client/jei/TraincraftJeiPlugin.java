@@ -10,9 +10,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import traincraft.Traincraft;
@@ -24,10 +22,10 @@ import traincraft.production.ProductionRegistry;
 @JeiPlugin
 public final class TraincraftJeiPlugin implements IModPlugin {
 
-    private static final Identifier UID = Identifier.fromNamespaceAndPath(Traincraft.MODID, "jei");
-    private static final List<MachineKind> KINDS = List.of(MachineKind.WORKBENCH, MachineKind.ASSEMBLY, MachineKind.HEARTH, MachineKind.DISTILLERY);
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "jei");
+    private static final List<MachineKind> KINDS = List.of(MachineKind.WORKBENCH, MachineKind.ASSEMBLY);
 
-    private final Set<ResourceKey<Recipe<?>>> registered = new HashSet<>();
+    private final Set<ResourceLocation> registered = new HashSet<>();
     private List<MachineCategory> categories = List.of();
     private IJeiRuntime runtime;
 
@@ -36,7 +34,7 @@ public final class TraincraftJeiPlugin implements IModPlugin {
     }
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return UID;
     }
 
@@ -60,10 +58,10 @@ public final class TraincraftJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         for (MachineCategory category : categories) {
             if (category.kind == MachineKind.ASSEMBLY) {
-                registration.addCraftingStation(category.getRecipeType(), ProductionRegistry.item(MachineKind.ASSEMBLY_I.id),
+                registration.addRecipeCatalysts(category.getRecipeType(), ProductionRegistry.item(MachineKind.ASSEMBLY_I.id),
                         ProductionRegistry.item(MachineKind.ASSEMBLY_II.id), ProductionRegistry.item(MachineKind.ASSEMBLY.id));
             } else {
-                registration.addCraftingStation(category.getRecipeType(), ProductionRegistry.item(category.kind.id));
+                registration.addRecipeCatalysts(category.getRecipeType(), ProductionRegistry.item(category.kind.id));
             }
         }
     }
@@ -71,6 +69,12 @@ public final class TraincraftJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
+        // Retired Traincraft items stay registered for old worlds but are no longer part of the game, and so does
+        // every vehicle whose model is not remade yet.
+        List<net.minecraft.world.item.ItemStack> retired = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+                .filter(item -> traincraft.ntm.LegacyItems.hidden(item) || !traincraft.vehicle.item.PlayableStock.playable(item))
+                .map(net.minecraft.world.item.ItemStack::new).toList();
+        if (!retired.isEmpty()) jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, retired);
         addReceivedRecipes();
     }
 

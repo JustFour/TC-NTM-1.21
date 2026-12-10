@@ -1,11 +1,11 @@
 package traincraft.vehicle.inventory;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.List;
 
@@ -21,15 +21,15 @@ public final class VehicleInventory extends SimpleContainer {
                 .toList();
     }
 
-    public void load(ValueInput input) {
+    public void load(CompoundTag input, HolderLookup.Provider registries) {
         NonNullList<ItemStack> items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(input, items);
+        ContainerHelper.loadAllItems(input, items, registries);
         for (int i = 0; i < items.size(); i++) setItem(i, items.get(i));
     }
 
-    public void save(ValueOutput output) {
+    public void save(CompoundTag output, HolderLookup.Provider registries) {
         NonNullList<ItemStack> items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) items.set(i, getItem(i));
-        ContainerHelper.saveAllItems(output, items);
+        ContainerHelper.saveAllItems(output, items, registries);
     }
 }

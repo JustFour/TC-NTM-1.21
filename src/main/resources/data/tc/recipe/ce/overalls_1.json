@@ -6,9 +6,9 @@
     "X$X"
   ],
   "key": {
-    "X": "#c:dyes/blue",
-    "$": "minecraft:leather_leggings",
-    "#": "#c:dyes/red"
+    "X": { "tag": "c:dyes/blue" },
+    "$": { "item": "minecraft:leather_leggings" },
+    "#": { "tag": "c:dyes/red" }
   },
   "result": {
     "id": "tc:overalls",

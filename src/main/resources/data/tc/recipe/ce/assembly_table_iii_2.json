@@ -4,39 +4,39 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:gold_ingot"
+      "ingredient": { "tag": "c:plates/steel" }
     },
     {
       "slot": 1,
-      "ingredient": "minecraft:piston"
+      "ingredient": { "item": "hbm:motor" }
     },
     {
       "slot": 2,
-      "ingredient": "minecraft:gold_ingot"
+      "ingredient": { "tag": "c:plates/steel" }
     },
     {
       "slot": 3,
-      "ingredient": "minecraft:diamond"
+      "ingredient": { "tag": "c:plates/steel" }
     },
     {
       "slot": 4,
-      "ingredient": "minecraft:glowstone"
+      "ingredient": { "item": "hbm:circuit_advanced" }
     },
     {
       "slot": 5,
-      "ingredient": "minecraft:diamond"
+      "ingredient": { "tag": "c:plates/steel" }
     },
     {
       "slot": 6,
-      "ingredient": "minecraft:obsidian"
+      "ingredient": { "tag": "c:plates/steel" }
     },
     {
       "slot": 7,
-      "ingredient": "minecraft:piston"
+      "ingredient": { "item": "hbm:motor" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:obsidian"
+      "ingredient": { "tag": "c:plates/steel" }
     }
   ],
   "result": {

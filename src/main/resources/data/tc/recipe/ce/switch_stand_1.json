@@ -6,9 +6,9 @@
     "R"
   ],
   "key": {
-    "W": "minecraft:lever",
-    "R": "minecraft:stick",
-    "I": "#c:ingots/iron"
+    "W": { "item": "minecraft:lever" },
+    "R": { "item": "minecraft:stick" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": {
     "id": "tc:switch_stand",

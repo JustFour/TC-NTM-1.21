@@ -1,7 +1,7 @@
 package traincraft.vehicle.coupling;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -10,8 +10,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.MinecartFurnace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,7 +34,7 @@ public final class StockCollision {
     private static final ResourceKey<net.minecraft.world.damagesource.DamageType> RAN_OVER =
             ResourceKey.create(
                     Registries.DAMAGE_TYPE,
-                    Identifier.fromNamespaceAndPath(Traincraft.MODID, "ran_over"));
+                    ResourceLocation.fromNamespaceAndPath(Traincraft.MODID, "ran_over"));
 
     public StockCollision() {}
 
@@ -194,7 +194,7 @@ public final class StockCollision {
             // CE's extra handler has a higher threshold for players than for mobs.
             if (!(other instanceof Player) || kmh > 60.0) {
                 int damage = (int) Math.ceil(speed * (other instanceof Creeper ? 100 : 1));
-                other.hurtServer(level, level.damageSources().source(RAN_OVER, self), damage);
+                other.hurt(level.damageSources().source(RAN_OVER, self), damage);
                 if (horizontal > 1.0E-6) {
                     other.push(motion.x / horizontal * 1.2, 0.0, motion.z / horizontal * 1.2);
                 }

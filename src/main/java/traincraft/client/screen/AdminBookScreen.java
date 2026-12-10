@@ -2,12 +2,12 @@ package traincraft.client.screen;
 
 import java.util.List;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import traincraft.adminbook.AdminBookRequestPayload;
 import traincraft.adminbook.StockLog;
@@ -33,7 +33,7 @@ public class AdminBookScreen extends Screen {
     }
 
     private void request(String id) {
-        ClientPacketDistributor.sendToServer(new AdminBookRequestPayload(id));
+        PacketDistributor.sendToServer(new AdminBookRequestPayload(id));
     }
 
     @Override
@@ -76,8 +76,8 @@ public class AdminBookScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
-        super.extractRenderState(graphics, mouseX, mouseY, partial);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.render(graphics, mouseX, mouseY, partial);
         if (!entry) {
             return;
         }
@@ -86,18 +86,18 @@ public class AdminBookScreen extends Screen {
         }
         outlined(graphics, Component.translatable("container.inventory").getString(), guiLeft + 80, guiTop + 10);
         for (int index = 0; index < items.size() && index < 54; index++) {
-            graphics.item(items.get(index), guiLeft + 80 + index % 9 * 16, guiTop + 26 + index / 9 * 16);
-            graphics.itemDecorations(font, items.get(index), guiLeft + 80 + index % 9 * 16, guiTop + 26 + index / 9 * 16);
+            graphics.renderItem(items.get(index), guiLeft + 80 + index % 9 * 16, guiTop + 26 + index / 9 * 16);
+            graphics.renderItemDecorations(font, items.get(index), guiLeft + 80 + index % 9 * 16, guiTop + 26 + index / 9 * 16);
         }
     }
 
-    private void outlined(GuiGraphicsExtractor graphics, String text, int x, int y) {
+    private void outlined(GuiGraphics graphics, String text, int x, int y) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
-                graphics.text(font, text, x + dx, y + dy, BLACK, false);
+                graphics.drawString(font, text, x + dx, y + dy, BLACK, false);
             }
         }
-        graphics.text(font, text, x, y, WHITE, false);
+        graphics.drawString(font, text, x, y, WHITE, false);
     }
 
     @Override

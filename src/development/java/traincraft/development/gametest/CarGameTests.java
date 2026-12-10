@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -15,10 +14,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.GameType;
 import traincraft.bootstrap.EntityRegistry;
+import traincraft.bootstrap.ItemRegistry;
 import traincraft.production.ProductionRegistry;
 import traincraft.vehicle.coupling.StockContacts;
+import traincraft.vehicle.entity.TankCartEntity;
 import traincraft.vehicle.entity.TracksBuilderEntity;
+import traincraft.vehicle.inventory.TracksBuilderMenu;
+import traincraft.vehicle.item.PlayableStock;
 
 final class CarGameTests {
     static void register(Map<String, Consumer<GameTestHelper>> tests) {
@@ -26,15 +30,18 @@ final class CarGameTests {
         tests.put("tank_cart_drains_a_stack_bucket_by_bucket", CarGameTests::bucketStack);
         tests.put("b_unit_feeds_diesel", CarGameTests::bUnit);
         tests.put("work_cart_smelts", CarGameTests::smelts);
+        tests.put("work_cart_seats_a_rider", CarGameTests::workCartSeats);
         tests.put("tracks_builder_lays_rail", CarGameTests::builder);
         tests.put("tracks_builder_lays_traincraft_track", CarGameTests::builderLaysTraincraftTrack);
         tests.put("tracks_builder_stops_over_air", CarGameTests::builderStopsOverAir);
         tests.put("tracks_builder_climbs_on_a_slope", CarGameTests::builderLaysSlope);
         tests.put("tracks_builder_keeps_digging", CarGameTests::builderKeepsDigging);
+        tests.put("tracks_builder_toggles_chunk_loading", CarGameTests::builderTogglesChunkLoading);
+        tests.put("hidden_stock_is_out_of_reach", CarGameTests::hiddenStockIsOutOfReach);
     }
 
     private static <T extends Entity> T at(GameTestHelper h, EntityType<T> type, int x, int z) {
-        T entity = type.create(h.getLevel(), EntitySpawnReason.COMMAND);
+        T entity = type.create(h.getLevel());
         var p = h.absolutePos(new BlockPos(x, 3, z));
         entity.setPos(p.getX() + .5, p.getY(), p.getZ() + .5);
         return entity;
@@ -46,41 +53,61 @@ final class CarGameTests {
 
     private static void bucket(GameTestHelper h) {
         var cart = at(h, EntityRegistry.TANK_TANK_WAGON_US.get(), 2, 2);
-        cart.setItem(0, new ItemStack(Items.WATER_BUCKET));
+        cart.setItem(TankCartEntity.LOAD_IN, new ItemStack(Items.WATER_BUCKET));
         tick(cart, 8);
-        h.assertTrue(cart.tank().amount() == 1000 && cart.tank().fluid() == Fluids.WATER, "A bucket is 1000 mB of water");
-        h.assertTrue(cart.getItem(1).is(Items.BUCKET), "The empty bucket goes to the output slot");
-        cart.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        h.assertTrue(cart.ntmTank().getFill() == 1000 && cart.ntmTank().getTankType() == com.hbm.inventory.fluid.Fluids.WATER,
+                "A bucket is 1000 mB of water and types an unset car: " + cart.ntmTank().getFill());
+        h.assertTrue(cart.getItem(TankCartEntity.LOAD_OUT).is(Items.BUCKET), "The empty bucket goes to the output slot");
+        cart.setItem(TankCartEntity.LOAD_IN, new ItemStack(Items.LAVA_BUCKET));
         tick(cart, 8);
-        h.assertTrue(cart.getItem(0).is(Items.LAVA_BUCKET) && cart.tank().amount() == 1000, "Lava stays out of a water tank");
+        h.assertTrue(cart.getItem(TankCartEntity.LOAD_IN).is(Items.LAVA_BUCKET) && cart.ntmTank().getFill() == 1000,
+                "Lava stays out of a water tank");
         h.succeed();
     }
 
     private static void bucketStack(GameTestHelper h) {
         var cart = at(h, EntityRegistry.TANK_TANK_WAGON_US.get(), 2, 2);
-        cart.tank().fill(3000);
-        cart.setItem(0, new ItemStack(Items.BUCKET, 3));
+        cart.fill(com.hbm.inventory.fluid.Fluids.WATER, 3000);
+        cart.setItem(TankCartEntity.UNLOAD_IN, new ItemStack(Items.BUCKET, 3));
+        tick(cart, 1);
+        h.assertTrue(cart.ntmTank().getFill() == 2000, "One bucket per pass, not the whole stack: " + cart.ntmTank().getFill());
+        h.assertTrue(cart.getItem(TankCartEntity.UNLOAD_IN).getCount() == 2 && cart.getItem(TankCartEntity.UNLOAD_OUT).is(Items.WATER_BUCKET),
+                "Two empties stay, one full goes out");
         tick(cart, 8);
-        h.assertTrue(cart.tank().amount() == 2000, "One bucket per pass, not the whole stack: " + cart.tank().amount());
-        h.assertTrue(cart.getItem(0).getCount() == 2 && cart.getItem(1).is(Items.WATER_BUCKET) && cart.getItem(1).getCount() == 1, "Two empties stay, one full goes out");
-        tick(cart, 8);
-        h.assertTrue(cart.tank().amount() == 2000 && cart.getItem(1).getCount() == 1, "A full output slot holds the rest");
-        cart.setItem(1, ItemStack.EMPTY);
-        tick(cart, 8);
-        h.assertTrue(cart.tank().amount() == 1000 && cart.getItem(0).getCount() == 1, "The next bucket follows once the slot is clear");
+        h.assertTrue(cart.ntmTank().getFill() == 2000, "A full output slot holds the rest: " + cart.ntmTank().getFill());
+        cart.setItem(TankCartEntity.UNLOAD_OUT, ItemStack.EMPTY);
+        tick(cart, 1);
+        h.assertTrue(cart.ntmTank().getFill() == 1000, "The next bucket follows once the slot is clear");
         h.succeed();
     }
 
     private static void bUnit(GameTestHelper h) {
         var unit = at(h, EntityRegistry.TANK_B_UNIT_EMDF7.get(), 2, 2);
-        unit.setItem(0, new ItemStack(ProductionRegistry.item("diesel")));
+        unit.setItem(TankCartEntity.LOAD_IN, new ItemStack(ProductionRegistry.item("diesel")));
         tick(unit, 8);
-        h.assertTrue(unit.holdsFuel() && unit.getItem(1).is(ProductionRegistry.item("empty_canister")), "A B-unit takes a canister");
+        h.assertTrue(unit.holdsFuel() && unit.ntmTank().getTankType() == com.hbm.inventory.fluid.Fluids.DIESEL
+                && unit.getItem(TankCartEntity.LOAD_OUT).is(com.hbm.items.ModItems.canister_empty.get()), "A B-unit takes a canister as NTM diesel");
         var loco = at(h, EntityRegistry.LOCO_DIESEL_EMDF7.get(), 2, 4);
         loco.cartLinked1 = unit;
         loco.setEngineOn(true);
         tick(loco, 10);
-        h.assertTrue(loco.getFuel() == 100 && loco.getFluidName().equals("Diesel"), "A coupled locomotive draws 100 mB every ten ticks");
+        h.assertTrue(loco.getFuel() == 100 && loco.fuelType() == com.hbm.inventory.fluid.Fluids.DIESEL, "A coupled locomotive draws 100 mB every ten ticks");
+        h.succeed();
+    }
+
+    private static void workCartSeats(GameTestHelper h) {
+        var cart = at(h, EntityRegistry.WORK_WORK_CART.get(), 2, 2);
+        var sneaking = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        sneaking.setShiftKeyDown(true);
+        cart.interact(sneaking, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(sneaking.getVehicle() == null, "A sneaking click opens the cart rather than seating");
+        var rider = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        cart.interact(rider, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(rider.getVehicle() == cart, "A plain click seats the player in the work cart");
+        var freight = at(h, EntityRegistry.FREIGHT_CART_YELLOW.get(), 2, 4);
+        var other = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        freight.interact(other, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(other.getVehicle() == null, "A plain freight car still seats nobody");
         h.succeed();
     }
 
@@ -225,6 +252,34 @@ final class CarGameTests {
         h.assertTrue(builder.getX() > start.getX() + 2.5, "The builder did not advance: " + builder.position());
         h.assertTrue(h.getLevel().getBlockState(start.east(3)).getBlock() instanceof BaseRailBlock, "No rail three blocks into the rock");
         h.assertTrue(h.getLevel().getBlockState(start.east(3).above()).isAir(), "The tunnel is not cleared");
+        h.succeed();
+    }
+
+    private static void builderTogglesChunkLoading(GameTestHelper h) {
+        var builder = at(h, EntityRegistry.PASSENGER_TRACKS_BUILDER.get(), 2, 2);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var menu = new TracksBuilderMenu(0, player.getInventory(), builder);
+        h.assertFalse(builder.isChunkLoading(), "The builder starts with chunk loading off");
+        h.assertTrue(menu.clickMenuButton(player, TracksBuilderMenu.BUTTON_CHUNK_LOADING),
+                "The chunks button turns chunk loading on");
+        h.assertTrue(builder.isChunkLoading(), "Chunk loading is on");
+        builder.tick();
+        h.assertTrue(menu.clickMenuButton(player, TracksBuilderMenu.BUTTON_CHUNK_LOADING),
+                "The chunks button turns chunk loading off again");
+        h.assertFalse(builder.isChunkLoading(), "Chunk loading is off");
+        h.succeed();
+    }
+
+    private static void hiddenStockIsOutOfReach(GameTestHelper h) {
+        h.assertFalse(PlayableStock.playable(ItemRegistry.LOCO_STEAM_BR80.get()),
+                "A locomotive whose model is not remade is out of reach");
+        h.assertTrue(PlayableStock.playable(ItemRegistry.LOCO_ELECTRIC_VL10.get()),
+                "A remade locomotive is in reach");
+        h.assertTrue(PlayableStock.playable(ItemRegistry.PASSENGER_TRACKS_BUILDER.get()),
+                "The tracks builder stays in reach");
+        h.assertFalse(PlayableStock.playable(traincraft.item.TraincraftItems.ITEMS.get("zeppelin").get()),
+                "The airship is out of reach");
+        h.assertTrue(PlayableStock.playable(Items.IRON_INGOT), "Ordinary items are untouched");
         h.succeed();
     }
 }

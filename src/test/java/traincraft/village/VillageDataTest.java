@@ -21,6 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 
 import org.junit.jupiter.api.Test;
 
@@ -81,13 +82,13 @@ class VillageDataTest {
     @Test
     void stationTemplateIsTheCeStation() throws IOException {
         CompoundTag template = NbtIo.readCompressed(DATA.resolve("structure/village/station.nbt"), NbtAccounter.unlimitedHeap());
-        ListTag size = template.getListOrEmpty("size");
-        assertEquals(List.of(9, 11, 10), List.of(size.getIntOr(0, 0), size.getIntOr(1, 0), size.getIntOr(2, 0)));
+        ListTag size = template.getList("size", Tag.TAG_INT);
+        assertEquals(List.of(9, 11, 10), List.of(size.getInt(0), size.getInt(1), size.getInt(2)));
         Set<String> items = TestItems.ownItems();
         List<String> names = new ArrayList<>();
-        ListTag palette = template.getListOrEmpty("palette");
+        ListTag palette = template.getList("palette", Tag.TAG_COMPOUND);
         for (int index = 0; index < palette.size(); index++) {
-            names.add(palette.getCompoundOrEmpty(index).getStringOr("Name", ""));
+            names.add(palette.getCompound(index).getString("Name"));
         }
         assertTrue(names.contains("minecraft:jigsaw"), names.toString());
         for (String name : names) {
@@ -96,15 +97,15 @@ class VillageDataTest {
             }
         }
         assertTrue(names.containsAll(List.of("tc:lantern", "tc:train_workbench", "minecraft:rail", "minecraft:bookshelf")), names.toString());
-        ListTag entities = template.getListOrEmpty("entities");
+        ListTag entities = template.getList("entities", Tag.TAG_COMPOUND);
         assertEquals(3, entities.size());
-        CompoundTag villager = entities.getCompoundOrEmpty(0).getCompoundOrEmpty("nbt");
-        assertEquals("minecraft:villager", villager.getStringOr("id", ""));
-        assertEquals("tc:station_chief", villager.getCompoundOrEmpty("VillagerData").getStringOr("profession", ""));
+        CompoundTag villager = entities.getCompound(0).getCompound("nbt");
+        assertEquals("minecraft:villager", villager.getString("id"));
+        assertEquals("tc:station_chief", villager.getCompound("VillagerData").getString("profession"));
         for (int index = 1; index < entities.size(); index++) {
-            CompoundTag cart = entities.getCompoundOrEmpty(index).getCompoundOrEmpty("nbt");
-            assertTrue(items.contains(cart.getStringOr("id", "").substring(3)), cart.toString());
-            assertEquals("VillagerJoe", cart.getStringOr("trainOwner", ""));
+            CompoundTag cart = entities.getCompound(index).getCompound("nbt");
+            assertTrue(items.contains(cart.getString("id").substring(3)), cart.toString());
+            assertEquals("VillagerJoe", cart.getString("trainOwner"));
         }
     }
 }

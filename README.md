@@ -1,8 +1,8 @@
 # Traincraft
 
-Minecraft 26.2 mod built with NeoForge and Java 25.
+Minecraft 1.21.1 mod built with NeoForge and Java 21.
 
-Port of Traincraft Community Edition from Minecraft 1.7.10 to 26.2.
+Port of Traincraft Community Edition from Minecraft 1.7.10 to 26.2, backported to 1.21.1.
 
 Landing page and download: [traincraft.mateuszwozniak.com](https://traincraft.mateuszwozniak.com)
 
@@ -44,3 +44,8 @@ Traincraft and its Community Edition.
 - [CurseForge project](https://www.curseforge.com/minecraft/mc-mods/traincraft)
 - [Traincraft Discord](https://discord.gg/SgpnCnK)
 - [Bidahochi's FoxMods & BAP Discord](https://discord.gg/QZp59fq)
+
+## Документация / Documentation
+
+- [Интеграция с NTM (RU)](docs/ru/ntm-integration.md) · [NTM integration (EN)](docs/en/ntm-integration.md) — жидкости, энергия, предметы, машины и рецепты, ядерная платформа.
+- [Особенности мода (RU)](docs/ru/features.md) · [Mod features (EN)](docs/en/features.md) — подвижной состав, пути, симуляция, инструменты, структуры.

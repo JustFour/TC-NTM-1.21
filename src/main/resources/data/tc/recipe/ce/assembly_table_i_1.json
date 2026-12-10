@@ -6,9 +6,9 @@
     "SPS"
   ],
   "key": {
-    "I": "#c:ingots/iron",
-    "P": "minecraft:piston",
-    "S": "minecraft:stone"
+    "I": { "tag": "c:plates/iron" },
+    "P": { "item": "minecraft:piston" },
+    "S": { "item": "minecraft:stone" }
   },
   "result": {
     "id": "tc:assembly_table_i",

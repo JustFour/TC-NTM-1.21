@@ -418,6 +418,7 @@ public final class VehicleDefinitions {
     public static final VehicleDefinition FREIGHT_FLAT_CART_WOOD_LOGS = get("flatCartWoodLogs");
     public static final VehicleDefinition FREIGHT_CLOSED_RED_BROWN = get("freightClosedRedBrown");
     public static final VehicleDefinition FREIGHT_OPEN_RED_BROWN = get("freightOpenRedBrown");
+    public static final VehicleDefinition FREIGHT_NUKE_FLAT = get("nukeFlat");
     public static final VehicleDefinition FREIGHT_WAGEN_DB = get("freightWagen_DB");
     public static final VehicleDefinition FREIGHT_FLAT_CAR_RAILS_DB = get("flatCarRails_DB");
     public static final VehicleDefinition FREIGHT_ASTF_AUTORACK = get("ASTFAutorack");

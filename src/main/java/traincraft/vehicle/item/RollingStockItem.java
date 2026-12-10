@@ -5,7 +5,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -50,7 +49,7 @@ public class RollingStockItem extends Item {
         }
         // Upstream refuses a sloped vanilla rail without a word: metadata two to five.
         if (state.getBlock() instanceof BaseRailBlock rail
-                && state.getValue(rail.getShapeProperty()).isSlope()) {
+                && state.getValue(rail.getShapeProperty()).isAscending()) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {
@@ -61,7 +60,7 @@ public class RollingStockItem extends Item {
         int meta = railMeta(level, pos);
         int dir = player == null ? 0 : Mth.floor(player.getYRot() * 8.0F / 360.0F + 0.5) & 7;
 
-        RollingStockEntity stock = type.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        RollingStockEntity stock = type.get().create(level);
         if (stock == null || !TraincraftConfig.allows(stock)) {
             return InteractionResult.FAIL;
         }
@@ -86,7 +85,7 @@ public class RollingStockItem extends Item {
         float yaw = Mth.wrapDegrees(rotation - 90.0F);
         // Rail top plus the yOffset every position in the movement code carries. Placing at the
         // block's own Y instead drops the model through the sleepers.
-        stock.snapTo(
+        stock.moveTo(
                 pos.getX() + 0.5,
                 pos.getY() + 0.2 + RollingStockEntity.Y_OFFSET,
                 pos.getZ() + 0.5,
@@ -95,18 +94,20 @@ public class RollingStockItem extends Item {
 
         if (player != null) {
             // The placer owns it, which is what the lock button in the menu checks against.
-            stock.setOwner(player.getGameProfile().name());
+            stock.setOwner(player.getGameProfile().getName());
         }
         // A cart that was picked up while coupled carries its id on the stack, and taking it back
         // is what lets the neighbour's stored link find it again.
         CustomData data = context.getItemInHand().get(DataComponents.CUSTOM_DATA);
         if (data != null) {
-            String colour = data.copyTag().getStringOr("trainColor", stock.defaultColour());
+            var tag = data.copyTag();
+            String colour = tag.contains("trainColor", net.minecraft.nbt.Tag.TAG_STRING)
+                    ? tag.getString("trainColor") : stock.defaultColour();
             if (stock.spec().colours().contains(colour)) stock.setColour(colour);
             if (stock.supportsEngineNumber()) {
-                stock.setEngineNumber(data.copyTag().getStringOr("engineNumber", ""));
+                stock.setEngineNumber(tag.getString("engineNumber"));
             }
-            int carried = data.copyTag().getIntOr("uniqueID", -1);
+            int carried = tag.contains("uniqueID", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? tag.getInt("uniqueID") : -1;
             if (carried != -1) {
                 stock.setUniqueID(carried);
             }
@@ -115,14 +116,14 @@ public class RollingStockItem extends Item {
         level.addFreshEntity(stock);
         traincraft.Traincraft.LOGGER.info(
                 "placed {} at {} facing {} (rail meta {}, player dir {})",
-                stock.getType().builtInRegistryHolder().key().identifier(),
+                stock.getType().builtInRegistryHolder().key().location(),
                 pos.toShortString(),
                 stock.getYRot(),
                 meta,
                 dir);
 
         ItemStack stack = context.getItemInHand();
-        if (player == null || !player.hasInfiniteMaterials()) {
+        if (player == null || !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
         return InteractionResult.SUCCESS;

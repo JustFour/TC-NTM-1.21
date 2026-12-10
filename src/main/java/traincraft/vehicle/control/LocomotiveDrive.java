@@ -2,7 +2,7 @@ package traincraft.vehicle.control;
 
 /** Held controls and horizontal acceleration, in blocks per tick. */
 public final class LocomotiveDrive {
-    private static final double ACCELERATION_IMPULSE = 0.0075;
+    public static final double ACCELERATION_IMPULSE = 0.0075;
 
     public enum Control {
         FORWARD,

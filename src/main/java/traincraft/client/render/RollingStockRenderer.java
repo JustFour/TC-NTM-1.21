@@ -3,13 +3,10 @@ package traincraft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
@@ -17,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import traincraft.client.render.models.VehicleModels;
 import traincraft.client.render.state.RollingStockRenderState;
 import traincraft.vehicle.entity.RollingStockEntity;
-import traincraft.vehicle.entity.TracksBuilderEntity;
 
 import java.util.List;
 import java.util.Map;
@@ -30,14 +26,14 @@ import java.util.function.Function;
  * lean to the pitch, then the render row's own translation, rotation and scale.
  */
 public class RollingStockRenderer<T extends RollingStockEntity>
-        extends EntityRenderer<T, RollingStockRenderState> {
+        extends StockEntityRenderer<T> {
 
     private static final float RAIL_DROP = -0.30F;
 
-    public record Attachment(String modelName, Identifier texture, Matrix4f transform) {}
+    public record Attachment(String modelName, ResourceLocation texture, Matrix4f transform) {}
 
     private final @Nullable String modelName;
-    private final Function<RollingStockRenderState, Identifier> texture;
+    private final Function<RollingStockRenderState, ResourceLocation> texture;
     private final float[] translation;
     private final float[] rotation;
     private final float[] scale;
@@ -47,7 +43,7 @@ public class RollingStockRenderer<T extends RollingStockEntity>
     public RollingStockRenderer(
             EntityRendererProvider.Context context,
             String modelName,
-            Identifier texture,
+            ResourceLocation texture,
             float[] translation,
             float[] rotation,
             float[] scale) {
@@ -68,7 +64,7 @@ public class RollingStockRenderer<T extends RollingStockEntity>
     private RollingStockRenderer(
             EntityRendererProvider.Context context,
             String modelName,
-            Function<RollingStockRenderState, Identifier> texture,
+            Function<RollingStockRenderState, ResourceLocation> texture,
             float[] translation,
             float[] rotation,
             float[] scale) {
@@ -78,7 +74,7 @@ public class RollingStockRenderer<T extends RollingStockEntity>
     public RollingStockRenderer(
             EntityRendererProvider.Context context,
             @Nullable String modelName,
-            Function<RollingStockRenderState, Identifier> texture,
+            Function<RollingStockRenderState, ResourceLocation> texture,
             float[] translation,
             float[] rotation,
             float[] scale,
@@ -92,11 +88,10 @@ public class RollingStockRenderer<T extends RollingStockEntity>
         this.scale = scale;
         this.attachments = attachments;
         this.wreath = wreath;
-        this.shadowRadius = 0.0F;
     }
 
-    public static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath(
+    public static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(
                 traincraft.Traincraft.MODID, "textures/ported/" + name + ".png");
     }
 
@@ -114,72 +109,47 @@ public class RollingStockRenderer<T extends RollingStockEntity>
         return state -> byColour.getOrDefault(state.colour, otherwise);
     }
 
-    public static Function<RollingStockRenderState, Identifier> ported(String name) {
-        Identifier texture = Identifier.fromNamespaceAndPath(
+    public static Function<RollingStockRenderState, ResourceLocation> ported(String name) {
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
                 traincraft.Traincraft.MODID, "textures/ported/" + name + ".png");
         return state -> texture;
     }
 
     /** CE's builder swaps its whole skin while it digs; the idle skin is the same sheet with the lights off. */
-    public static Function<RollingStockRenderState, Identifier> working(String workingName, String idleName) {
-        Identifier working = texture(workingName);
-        Identifier idle = texture(idleName);
+    public static Function<RollingStockRenderState, ResourceLocation> working(String workingName, String idleName) {
+        ResourceLocation working = texture(workingName);
+        ResourceLocation idle = texture(idleName);
         return state -> state.working ? working : idle;
     }
 
-    public static Function<RollingStockRenderState, Identifier> liveried(String prefix) {
-        return state -> Identifier.fromNamespaceAndPath(
+    public static Function<RollingStockRenderState, ResourceLocation> liveried(String prefix) {
+        return state -> ResourceLocation.fromNamespaceAndPath(
                 traincraft.Traincraft.MODID,
                 "textures/ported/" + prefix + state.colour.toLowerCase(java.util.Locale.ROOT) + ".png");
     }
 
-    public static Function<RollingStockRenderState, Identifier> winter(
-            String winterName, Function<RollingStockRenderState, Identifier> otherwise) {
-        Function<RollingStockRenderState, Identifier> winter = ported(winterName);
+    public static Function<RollingStockRenderState, ResourceLocation> winter(
+            String winterName, Function<RollingStockRenderState, ResourceLocation> otherwise) {
+        Function<RollingStockRenderState, ResourceLocation> winter = ported(winterName);
         return state -> Holiday.isHoliday() ? winter.apply(state) : otherwise.apply(state);
     }
 
-    /**
-     * The hitbox is one block; the model reaches nearly five blocks from it. Culling on the hitbox
-     * alone drops a locomotive whose middle is off screen while its ends are not.
-     */
-    static AABB cullingBox(RollingStockEntity entity) {
-        return entity.getBoundingBox().inflate(6.0, 0.0, 6.0).expandTowards(0.0, 3.0, 0.0);
-    }
-
     @Override
-    protected AABB getBoundingBoxForCulling(T entity) {
-        return cullingBox(entity);
+    public ResourceLocation getTextureLocation(T entity) {
+        return texture.apply(RollingStockRenderState.capture(entity, 0.0F));
     }
 
-    @Override
-    public RollingStockRenderState createRenderState() {
-        return new RollingStockRenderState();
-    }
+    /** Drop to the rail, align to the stock, then rock once in either direction after a hit. */
+    static void applyStockPose(PoseStack poseStack, RollingStockRenderState state) {
+        // grow the stock about the rail head (see StockScale)
+        float scale = (float) traincraft.vehicle.StockScale.SCALE, rail = (float) traincraft.vehicle.StockScale.RAIL;
+        poseStack.translate(0.0F, rail, 0.0F);
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(0.0F, -rail, 0.0F);
+        poseStack.translate(0.0F, RAIL_DROP, 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F - state.yaw));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-state.pitch));
 
-    @Override
-    public void extractRenderState(T entity, RollingStockRenderState state, float partialTicks) {
-        super.extractRenderState(entity, state, partialTicks);
-        state.yaw = entity.getYRot();
-        state.pitch = entity.getXRot();
-        state.wheelAngle = entity.wheelAngle(partialTicks);
-        state.cargo = entity.filledSlots();
-        state.working = entity instanceof TracksBuilderEntity builder && builder.isWorking();
-        state.spin = state.working ? (entity.tickCount + partialTicks) * 0.1F : 0.0F;
-        state.hurtTime = entity.getHurtTime();
-        state.hurtDir = entity.getHurtDir();
-        state.damage = entity.getDamage();
-        state.partialTicks = partialTicks;
-        state.colour = entity.getColour();
-    }
-
-    /**
-     * The rock a piece of stock does after it is hit. CE's {@code RenderRollingStock} used the boat
-     * formula, which jerks tens of degrees; this is one full swing to either side over the ten
-     * hurt ticks, starting and ending level, at most four degrees, its first lean the way the blow
-     * came from.
-     */
-    static void applyHurtWobble(PoseStack poseStack, RollingStockRenderState state) {
         float time = state.hurtTime - state.partialTicks;
         if (time <= 0.0F || state.damage <= 0.0F) {
             return;
@@ -190,17 +160,11 @@ public class RollingStockRenderer<T extends RollingStockEntity>
     }
 
     @Override
-    public void submit(
-            RollingStockRenderState state,
-            PoseStack poseStack,
-            SubmitNodeCollector collector,
-            CameraRenderState camera) {
+    public void render(T entity, float yaw, float partialTicks, PoseStack poseStack,
+            MultiBufferSource buffers, int light) {
+        RollingStockRenderState state = RollingStockRenderState.capture(entity, partialTicks);
         poseStack.pushPose();
-
-        poseStack.translate(0.0F, RAIL_DROP, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F - state.yaw));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-state.pitch));
-        applyHurtWobble(poseStack, state);
+        applyStockPose(poseStack, state);
 
         poseStack.translate(translation[0], translation[1], translation[2]);
         poseStack.mulPose(Axis.XP.rotationDegrees(rotation[0]));
@@ -208,39 +172,31 @@ public class RollingStockRenderer<T extends RollingStockEntity>
         poseStack.mulPose(Axis.ZP.rotationDegrees(rotation[2]));
         poseStack.scale(scale[0], scale[1], scale[2]);
 
-        int light = state.lightCoords;
-        float wheelAngle = state.wheelAngle;
-        int cargo = state.cargo;
         if (modelName != null) {
+            ResourceLocation skin = texture.apply(state);
             var model = VehicleModels.INSTANCE.get(modelName);
-            collector.submitCustomGeometry(
-                    poseStack,
-                    RenderTypes.entityCutoutCull(texture.apply(state)),
-                    (pose, buffer) -> model.render(pose, buffer, light, wheelAngle, 0));
+            model.render(poseStack, buffers.getBuffer(RenderType.entityCutout(skin)), light,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, state.wheelAngle, state.cargo, state.pantograph, state.lamps);
             var load = VehicleModels.INSTANCE.find(modelName + "_cargo");
             if (load != null) {
-                collector.submitCustomGeometry(
-                        poseStack,
-                        RenderTypes.entityCutout(texture.apply(state)),
-                        (pose, buffer) -> load.render(pose, buffer, light, 0.0F, cargo));
+                load.render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, 0.0F, state.cargo);
             }
         }
         for (Attachment attachment : attachments.apply(state)) {
             var attached = VehicleModels.INSTANCE.get(attachment.modelName());
             poseStack.pushPose();
             poseStack.mulPose(attachment.transform());
-            collector.submitCustomGeometry(
-                    poseStack,
-                    attachment.transform().determinant3x3() < 0.0F
-                            ? RenderTypes.entityCutout(attachment.texture())
-                            : RenderTypes.entityCutoutCull(attachment.texture()),
-                    (pose, buffer) -> attached.render(pose, buffer, light, state.spin, 0));
+            RenderType type = attachment.transform().determinant3x3() < 0.0F
+                    ? RenderType.entityCutoutNoCull(attachment.texture())
+                    : RenderType.entityCutout(attachment.texture());
+            attached.render(poseStack, buffers.getBuffer(type), light, state.spin, 0);
             poseStack.popPose();
         }
         if (wreath != null && Holiday.isHoliday()) {
-            Holiday.submitWreath(poseStack, collector, light, wreath);
+            Holiday.renderWreath(poseStack, buffers, light, wreath);
         }
 
         poseStack.popPose();
+        super.render(entity, yaw, partialTicks, poseStack, buffers, light);
     }
 }

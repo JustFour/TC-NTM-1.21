@@ -2,29 +2,11 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 1,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 3,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 4,
-      "ingredient": "tc:diesel"
-    },
-    {
-      "slot": 5,
-      "ingredient": "#c:ingots/steel"
-    },
-    {
-      "slot": 7,
-      "ingredient": "#c:ingots/steel"
-    }
+    { "slot": 1, "ingredient": { "tag": "c:bolts/steel" } },
+    { "slot": 3, "ingredient": { "tag": "c:bolts/steel" } },
+    { "slot": 5, "ingredient": { "tag": "c:bolts/steel" } },
+    { "slot": 7, "ingredient": { "tag": "c:bolts/steel" } },
+    { "slot": 4, "ingredient": { "type": "neoforge:components", "items": "hbm:canister_full", "components": { "hbm:fluid": "hbm:lubricant" } } }
   ],
-  "result": {
-    "id": "tc:transmission",
-    "count": 1
-  }
+  "result": { "id": "tc:transmission", "count": 1 }
 }

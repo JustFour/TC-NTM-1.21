@@ -4,39 +4,39 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "#c:plastics"
+      "ingredient": { "tag": "c:plastics" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:graphite"
+      "ingredient": { "tag": "c:ingots/graphite" }
     },
     {
       "slot": 2,
-      "ingredient": "#c:plastics"
+      "ingredient": { "tag": "c:plastics" }
     },
     {
       "slot": 3,
-      "ingredient": "tc:graphite"
+      "ingredient": { "tag": "c:ingots/graphite" }
     },
     {
       "slot": 4,
-      "ingredient": "#c:plastics"
+      "ingredient": { "tag": "c:plastics" }
     },
     {
       "slot": 5,
-      "ingredient": "tc:graphite"
+      "ingredient": { "tag": "c:ingots/graphite" }
     },
     {
       "slot": 6,
-      "ingredient": "minecraft:glass_pane"
+      "ingredient": { "item": "minecraft:glass_pane" }
     },
     {
       "slot": 7,
-      "ingredient": "tc:graphite"
+      "ingredient": { "tag": "c:ingots/graphite" }
     },
     {
       "slot": 8,
-      "ingredient": "minecraft:glass_pane"
+      "ingredient": { "item": "minecraft:glass_pane" }
     }
   ],
   "result": {

@@ -4,16 +4,16 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:magenta_dye"
+      "ingredient": { "item": "minecraft:magenta_dye" }
     },
     {
       "slot": 1,
-      "ingredient": "tc:wooden_bogie",
+      "ingredient": { "item": "tc:wooden_bogie" },
       "count": 2
     },
     {
       "slot": 2,
-      "ingredient": "tc:wooden_frame",
+      "ingredient": { "item": "tc:wooden_frame" },
       "count": 1
     }
   ],

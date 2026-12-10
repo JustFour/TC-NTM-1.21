@@ -16,6 +16,11 @@ public class WorkCabooseWorkCartEntity extends WorkCartEntity {
     }
 
     @Override
+    protected double seatHeight() {
+        return 0.2;
+    }
+
+    @Override
     public VehicleDefinition spec() {
         return VehicleDefinitions.WORK_WORK_CABOOSE;
     }

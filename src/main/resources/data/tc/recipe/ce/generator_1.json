@@ -2,37 +2,12 @@
   "type": "tc:machine",
   "machine": "train_workbench",
   "inputs": [
-    {
-      "slot": 1,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 2,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 3,
-      "ingredient": "tc:electronic_circuit"
-    },
-    {
-      "slot": 4,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 5,
-      "ingredient": "#c:ingots/iron"
-    },
-    {
-      "slot": 7,
-      "ingredient": "tc:fine_copper_wire"
-    },
-    {
-      "slot": 8,
-      "ingredient": "tc:fine_copper_wire"
-    }
+    { "slot": 1, "ingredient": { "item": "hbm:circuit_analog" } },
+    { "slot": 3, "ingredient": { "item": "hbm:coil_copper" } },
+    { "slot": 5, "ingredient": { "item": "hbm:coil_copper" } },
+    { "slot": 4, "ingredient": { "item": "hbm:coil_copper_torus" } },
+    { "slot": 6, "ingredient": { "tag": "c:plates/iron" } },
+    { "slot": 8, "ingredient": { "tag": "c:plates/iron" } }
   ],
-  "result": {
-    "id": "tc:generator",
-    "count": 1
-  }
+  "result": { "id": "tc:generator", "count": 1 }
 }

@@ -36,12 +36,7 @@ public final class TrackItemRegistry {
                                                 entry.getValue().item().id(),
                                                 key ->
                                                         new TrackItem(
-                                                                new Item.Properties()
-                                                                        .setId(
-                                                                                ResourceKey.create(
-                                                                                        Registries
-                                                                                                .ITEM,
-                                                                                        key)),
+                                                                new Item.Properties(),
                                                                 entry.getKey()))));
         return Map.copyOf(result);
     }

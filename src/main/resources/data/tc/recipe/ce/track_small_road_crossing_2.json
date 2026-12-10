@@ -4,15 +4,15 @@
   "inputs": [
     {
       "slot": 0,
-      "ingredient": "minecraft:black_terracotta"
+      "ingredient": { "item": "minecraft:black_terracotta" }
     },
     {
       "slot": 1,
-      "ingredient": "minecraft:rail"
+      "ingredient": { "item": "minecraft:rail" }
     },
     {
       "slot": 2,
-      "ingredient": "minecraft:black_terracotta"
+      "ingredient": { "item": "minecraft:black_terracotta" }
     }
   ],
   "result": {
