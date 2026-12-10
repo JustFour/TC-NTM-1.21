@@ -1,10 +1,10 @@
-# Traincraft
+# Traincraft for NTM mod.
 
 Minecraft 1.21.1 mod built with NeoForge and Java 21.
 
-Port of Traincraft Community Edition from Minecraft 1.7.10 to 26.2, backported to 1.21.1.
+Port of Traincraft Community Edition from Minecraft 1.7.10 to 26.2 by Mateusz Woźniak, backported to 1.21.1.
 
-Landing page and download: [traincraft.mateuszwozniak.com](https://traincraft.mateuszwozniak.com)
+
 
 
 
